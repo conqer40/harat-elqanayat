@@ -467,8 +467,8 @@ function stepParts(dt) { parts = parts.filter(p => { p.life += dt; const a = 1 -
 
 /* ================= layout (shared with game logic) ================= */
 /* the sitting clip puts the thighs at seat level: lift seated people so they rest on the seat instead of sinking into it */
-let SEAT_LIFT = .14;
-export function setSeatLift(v) { SEAT_LIFT = v; }
+let SEAT_LIFT = .12, SEAT_FWD = .4;
+export function setSeatLift(v, f) { SEAT_LIFT = v; if (f != null) SEAT_FWD = f; }
 export const LAYOUT = {
   bus: { bays: [-3.75, -1.25, 1.25, 3.75], bayZ: -3.9, doorDX: 1.35, doorZ: -3.2, spots: [[-2.7, 1.8], [0, 1.8], [2.7, 1.8], [-2.7, 4.5], [0, 4.5], [2.7, 4.5]] },
   ful: { spots: [[-3.1, -2.6], [3.1, -2.6], [-3.1, .2], [3.1, .2], [-1.2, 1.7], [1.2, 1.7]], seated: [true, true, true, true, false, false], face: [Math.PI / 2, -Math.PI / 2, Math.PI / 2, -Math.PI / 2, Math.PI, Math.PI] },
@@ -831,7 +831,7 @@ export function frame(G, t, dt) {
     const lively = p.cheer || p.dance;
     let X = X_(p.x) + sx, Z = Z_(p.y);
     /* seated: hips on the middle of the seat, not in the backrest; standing up (goal, dance): step out beside the chair */
-    if (p.seated && !p.walking) { if (lively) Z += .58; else { X += Math.sin(p.seatFace || 0) * .17; Z += Math.cos(p.seatFace || 0) * .17; } }
+    if (p.seated && !p.walking) { if (lively) Z += .58; else { X += Math.sin(p.seatFace || 0) * SEAT_FWD; Z += Math.cos(p.seatFace || 0) * SEAT_FWD; } }
     const U = ch.userData; if (U.px == null || (p.walking && !U.settle)) { U.px = X; U.pz = Z; } else { const k = Math.min(1, dt * 8); U.px += (X - U.px) * k; U.pz += (Z - U.pz) * k; }
     U.settle = !p.walking && p.seated; if (p.walking && Math.hypot(X - U.px, Z - U.pz) > .02) { const k = Math.min(1, dt * 8); U.px += (X - U.px) * k; U.pz += (Z - U.pz) * k; } else if (p.walking) U.settle = false;
     X = U.px; Z = U.pz;
