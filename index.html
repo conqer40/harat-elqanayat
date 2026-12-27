@@ -466,6 +466,9 @@ function puff(x, y, z, kind) {
 function stepParts(dt) { parts = parts.filter(p => { p.life += dt; const a = 1 - p.life / p.max; if (a <= 0) { scene.remove(p.sp); p.sp.material.dispose(); return false; } p.sp.position.x += p.vx * dt; p.sp.position.y += p.vy * dt; p.sp.position.z += p.vz * dt; if (p.kind === 'spark') p.vy -= 4 * dt; const s = p.kind === 'spark' ? p.s0 : p.s0 * (1 + p.life * 1.7); p.sp.scale.set(s, s, 1); p.sp.material.opacity = .55 * a; return true; }); }
 
 /* ================= layout (shared with game logic) ================= */
+/* the sitting clip puts the thighs at seat level: lift seated people so they rest on the seat instead of sinking into it */
+let SEAT_LIFT = .14;
+export function setSeatLift(v) { SEAT_LIFT = v; }
 export const LAYOUT = {
   bus: { bays: [-3.75, -1.25, 1.25, 3.75], bayZ: -3.9, doorDX: 1.35, doorZ: -3.2, spots: [[-2.7, 1.8], [0, 1.8], [2.7, 1.8], [-2.7, 4.5], [0, 4.5], [2.7, 4.5]] },
   ful: { spots: [[-3.1, -2.6], [3.1, -2.6], [-3.1, .2], [3.1, .2], [-1.2, 1.7], [1.2, 1.7]], seated: [true, true, true, true, false, false], face: [Math.PI / 2, -Math.PI / 2, Math.PI / 2, -Math.PI / 2, Math.PI, Math.PI] },
@@ -832,7 +835,7 @@ export function frame(G, t, dt) {
     const U = ch.userData; if (U.px == null || (p.walking && !U.settle)) { U.px = X; U.pz = Z; } else { const k = Math.min(1, dt * 8); U.px += (X - U.px) * k; U.pz += (Z - U.pz) * k; }
     U.settle = !p.walking && p.seated; if (p.walking && Math.hypot(X - U.px, Z - U.pz) > .02) { const k = Math.min(1, dt * 8); U.px += (X - U.px) * k; U.pz += (Z - U.pz) * k; } else if (p.walking) U.settle = false;
     X = U.px; Z = U.pz;
-    ch.position.set(X, lively ? Math.abs(Math.sin(t * (p.dance ? 6.5 : 9) + (p.ph || 0))) * (p.dance ? .2 : .15) : 0, Z);
+    ch.position.set(X, lively ? Math.abs(Math.sin(t * (p.dance ? 6.5 : 9) + (p.ph || 0))) * (p.dance ? .2 : .15) : (p.seated && !p.walking ? SEAT_LIFT + (1 - (ch.userData.s || 1)) * .45 : 0), Z);
     let face = ch.rotation.y;
     if (p.walking) { const wx = p.wx != null ? p.wx : p.tx, wy = p.wy != null ? p.wy : p.ty; const dx = wx - p.x, dz = (wy - p.y) * (50 / 45); if (Math.abs(dx) + Math.abs(dz) > 1) face = Math.atan2(dx, dz); }
     else if (p.seated) face = p.seatFace; else face = 0;
