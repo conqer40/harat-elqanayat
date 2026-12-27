@@ -825,8 +825,13 @@ export function frame(G, t, dt) {
     let ch = world.people.get(p); if (!ch) { ch = makeChar(p.look); scene.add(ch); world.people.set(p, ch); }
     seen.add(p);
     const sx = p.shakeT > 0 ? Math.sin(t * 60) * .05 : 0;
-    const X = X_(p.x) + sx, Z = Z_(p.y);
     const lively = p.cheer || p.dance;
+    let X = X_(p.x) + sx, Z = Z_(p.y);
+    /* seated: hips on the middle of the seat, not in the backrest; standing up (goal, dance): step out beside the chair */
+    if (p.seated && !p.walking) { if (lively) Z += .58; else { X += Math.sin(p.seatFace || 0) * .17; Z += Math.cos(p.seatFace || 0) * .17; } }
+    const U = ch.userData; if (U.px == null || (p.walking && !U.settle)) { U.px = X; U.pz = Z; } else { const k = Math.min(1, dt * 8); U.px += (X - U.px) * k; U.pz += (Z - U.pz) * k; }
+    U.settle = !p.walking && p.seated; if (p.walking && Math.hypot(X - U.px, Z - U.pz) > .02) { const k = Math.min(1, dt * 8); U.px += (X - U.px) * k; U.pz += (Z - U.pz) * k; } else if (p.walking) U.settle = false;
+    X = U.px; Z = U.pz;
     ch.position.set(X, lively ? Math.abs(Math.sin(t * (p.dance ? 6.5 : 9) + (p.ph || 0))) * (p.dance ? .2 : .15) : 0, Z);
     let face = ch.rotation.y;
     if (p.walking) { const wx = p.wx != null ? p.wx : p.tx, wy = p.wy != null ? p.wy : p.ty; const dx = wx - p.x, dz = (wy - p.y) * (50 / 45); if (Math.abs(dx) + Math.abs(dz) > 1) face = Math.atan2(dx, dz); }
@@ -7918,13 +7923,13 @@ cv.addEventListener('pointerdown',e=>{if(!G||G.paused||G.over||curScreen!=='game
 $('bPause').onclick=()=>{if(!G||G.over)return;sfx.tap();G.paused=true;modal(`<h2>استراحة</h2><div class="col"><button class="btn" id="pR">${ic('play')} كمّل</button><button class="btn orange" id="pA">من الأول</button><button class="btn brown" id="pM">${ic('map')} الخريطة</button></div>`,m=>{
   m.querySelector('#pR').onclick=()=>{closeModal();G.paused=false};m.querySelector('#pA').onclick=()=>startLevel(G.mode,G.lvl);m.querySelector('#pM').onclick=()=>{closeModal();stopAmbient();musicSet('menu');G=null;show('map')}})};
 
-function spawnPerson(spot,extra){const sx=clamp(spot.x+rnd(-160,160),-20,W+20);const p=Object.assign({look:makeLook(),x:sx,y:H+50,tx:spot.x,ty:spot.y,spot,state:'walkin',walking:true,ph:rnd(0,6),mood:1},extra);spot.who=p;G.people.push(p);return p}
+function spawnPerson(spot,extra){const sx=clamp(spot.x+rnd(-160,160),-20,W+20);const p=Object.assign({look:makeLook(),x:sx,y:H+50,tx:spot.x,ty:spot.seated?spot.y+26:spot.y,spot,state:'walkin',walking:true,ph:rnd(0,6),mood:1},extra);spot.who=p;G.people.push(p);return p}
 function leave(p,angry){if(angry&&p.onAngry){const f=p.onAngry;p.onAngry=null;f(p)}if(p.seated&&G.mode==='cafe'){const ny=p.y+24;if(!window.S3||!S3.walkable||S3.walkable(p.x,ny))p.y=ny}p.state='leave';p.walking=true;p.seated=false;p.cheer=false;if(p.spot){p.spot.who=null;p.spot=null}p.tx=clamp(p.x+rnd(-120,120),-30,W+30);p.ty=H+60;if(angry){p.mood=0;G.combo=0;G.lost++;if(G.mode==='cafe'&&Math.random()<.5)recSting('sfx_cup_fall');floatT(p.scr?p.scr.hx:p.x,p.scr?p.scr.hy-20:p.y-100,pick(['يوه! أنا ماشي','إيه التأخير ده!','مش فاضيلك!']),'#ff8a7a',22);sfx.bad();G.shake=.25}}
 function stepPeople(dt){G.people.forEach(p=>{p.ph+=dt;if(p.state==='walkin'||p.state==='leave'||p.state==='board'){const sp=p.state==='board'?120:110;
     const key=p.tx+','+p.ty;if(p._pk!==key){p._pk=key;p.path=(window.S3&&S3.pathL)?(S3.pathL(p.x,p.y,p.tx,p.ty)||[]):[]}
     let wx=p.tx,wy=p.ty;if(p.path&&p.path.length){wx=p.path[0].x;wy=p.path[0].y;if(Math.hypot(wx-p.x,wy-p.y)<5){p.path.shift();if(p.path.length){wx=p.path[0].x;wy=p.path[0].y}else{wx=p.tx;wy=p.ty}}}
     p.wx=wx;p.wy=wy;const last=!(p.path&&p.path.length);const dx=wx-p.x;const dy=wy-p.y;const d=Math.hypot(dx,dy);
-    if(last&&d<4){p.x=p.tx;p.y=p.ty;if(p.state==='walkin'){p.state='wait';p.walking=false;if(p.spot&&p.spot.seated){p.seated=true;p.seatFace=p.spot.face}}else if(p.state==='leave')p.gone=true;else if(p.state==='board'){p.gone=true;if(p.onArrive)p.onArrive()}}
+    if(last&&d<4){p.x=p.tx;p.y=p.ty;if(p.state==='walkin'){p.state='wait';p.walking=false;if(p.spot&&p.spot.seated){p.seated=true;p.seatFace=p.spot.face;p.x=p.spot.x;p.y=p.spot.y}/* walked up beside the chair, now slides onto it */}else if(p.state==='leave')p.gone=true;else if(p.state==='board'){p.gone=true;if(p.onArrive)p.onArrive()}}
     else if(d>.01){const st=Math.min(d,sp*dt);let mx=dx/d*st,my=dy/d*st;
       const bx=mx,by=my;if(!last||d>30){for(const q of G.people){if(q===p||q.gone||q.seated)continue;const ox=p.x-q.x,oy=p.y-q.y,od=Math.hypot(ox,oy);if(od>0&&od<26){const f=(26-od)/26*sp*dt*1.4;mx+=ox/od*f;my+=oy/od*f}}}
       const W=window.S3&&S3.walkable;if(W&&(mx!==bx||my!==by)&&!W(p.x+mx,p.y+my)){mx=bx;my=by}
