@@ -471,6 +471,8 @@ function makeChar(L) {
   const s = (cur === 'cafe' ? 1.08 : 1) * (L.kid ? .66 : (.95 + ((L.skin.charCodeAt(2) + L.shirt.charCodeAt(3)) % 10) / 100));
   g.scale.setScalar(s);
   g.userData = { mixer, acts, cur: null, acc, s };
+  const bn = n => B[n] || B[n.replace('.', '')] || B[n.replace('.', '_')];
+  if (L.tray && bn('UpperArm.R') && bn('LowerArm.R') && bn('Palm.R')) { const tr = new THREE.Group(); mesh(new THREE.CylinderGeometry(.2, .2, .018, 20), M('#cfcfcf', { metalness: .75, roughness: .28 }), 0, 0, 0, tr); mesh(new THREE.TorusGeometry(.2, .012, 6, 24), M('#bdbdbd', { metalness: .8, roughness: .25 }), 0, .01, 0, tr).rotation.x = Math.PI / 2; [[-.07, .03], [.06, -.05]].forEach(([x, z]) => mesh(new THREE.CylinderGeometry(.035, .03, .1, 10), M('#b5401a', { transparent: true, opacity: .85, roughness: .15 }), x, .06, z, tr)); g.add(tr); g.userData.tray = { tr, up: bn('UpperArm.R'), lo: bn('LowerArm.R'), palm: bn('Palm.R') }; }
   play(g, 'Idle', 0);
   return g;
 }
@@ -479,8 +481,15 @@ function play(g, name, fade) {
   a.reset(); a.setEffectiveWeight(1); a.play(); if (U.cur && U.acts[U.cur]) U.acts[U.cur].crossFadeTo(a, fade == null ? .25 : fade, false); U.cur = name;
 }
 const _gi = new THREE.Matrix4(), _gq = new THREE.Quaternion(), _rq = new THREE.Quaternion(), _ov = new THREE.Vector3();
+const _tA = new THREE.Vector3(), _tB = new THREE.Vector3(), _tD = new THREE.Vector3(), _tQ = new THREE.Quaternion(), _tQ2 = new THREE.Quaternion(), _tQ3 = new THREE.Quaternion();
+function aimBone(bone, child, dirLocal, g) { /* turn a bone so it points at dirLocal (character space), whatever the rig's own axes are */
+  bone.getWorldPosition(_tA); child.getWorldPosition(_tB); _tD.subVectors(_tB, _tA).normalize();
+  const want = dirLocal.clone().applyQuaternion(g.getWorldQuaternion(_tQ3)).normalize();
+  _tQ.setFromUnitVectors(_tD, want); bone.getWorldQuaternion(_tQ2); _tQ.multiply(_tQ2); bone.parent.getWorldQuaternion(_tQ2).invert(); bone.quaternion.copy(_tQ2.multiply(_tQ)); bone.updateMatrixWorld(true); }
+const ARM_UP = new THREE.Vector3(.15, -1, .25), ARM_LO = new THREE.Vector3(-.12, .15, 1);
+function holdTray(g) { const T = g.userData.tray; g.updateMatrixWorld(true); aimBone(T.up, T.lo, ARM_UP, g); aimBone(T.lo, T.palm, ARM_LO, g); T.palm.getWorldPosition(_tA); g.worldToLocal(_tA); T.tr.position.set(_tA.x - .04, _tA.y + .06, _tA.z + .08); }
 function updChar(g, dt) {
-  const U = g.userData; U.mixer.update(dt); g.updateMatrixWorld(true);
+  const U = g.userData; U.mixer.update(dt); g.updateMatrixWorld(true); if (U.tray) holdTray(g);
   const gi = _gi.copy(g.matrixWorld).invert(); const gqi = g.getWorldQuaternion(_gq).invert();
   U.acc.forEach(a => { const bp = a.bone.getWorldPosition(tmpV).applyMatrix4(gi); const bq = a.bone.getWorldQuaternion(tmpQ); const rel = _rq.copy(gqi).multiply(bq).multiply(a.q0inv); a.obj.position.copy(bp).add(_ov.copy(a.off).applyQuaternion(rel)); a.obj.quaternion.copy(rel).multiply(a.r0); });
 }
@@ -796,7 +805,7 @@ function buildCafe2(G) {
   scene.add(ct); w.st = { tea: sm, coffee: cs, shisha: sr }; obsR(-4.3, 5.0, .05, 6.1);
   const shelf = mesh(new THREE.BoxGeometry(3.0, 1.6, .3), M('#4a2e1a'), -2.7, .8, 6.9, scene); obsR(-4.3, 6.7, -1.1, 7.2);
   for (let r = 0; r < 2; r++) for (let k = 0; k < 9; k++) mesh(new THREE.CylinderGeometry(.06, .06, .18, 8), M(['#c8783a', '#ffffff', '#c8d96f'][(k + r) % 3], { metalness: (k + r) % 3 ? 0 : .7, roughness: .3 }), -3.9 + k * .32, 1.0 + r * .45, 6.75, scene);
-  const boy = makeChar({ female: false, kid: false, skin: '#e0ac69', shirt: '#f4f4f4', pants: '#2d3047', hair: 'short', hcol: '#1b1b1b' }); boy.position.set(-.6, 0, 5.0); boy.rotation.y = Math.PI; scene.add(boy); w.boy = { c: boy, home: [-.6, 5.0], q: [], path: null, wait: 0 };
+  const boy = makeChar({ female: false, kid: false, skin: '#e0ac69', shirt: '#f4f4f4', pants: '#2d3047', hair: 'short', hcol: '#1b1b1b', tray: true }); boy.position.set(-.6, 0, 5.0); boy.rotation.y = Math.PI; scene.add(boy); w.boy = { c: boy, home: [-.6, 5.0], q: [], path: null, wait: 0 };
   const m = makeChar({ female: false, skin: '#a86b3c', shirt: '#ffffff', pants: '#333', hair: 'taqiya', hcol: '#111', gal: true, galc: '#e8e2d4' }); m.position.set(-2.4, 0, 6.3); m.rotation.y = Math.PI; scene.add(m); w.npcs.push(m); obsC(-2.4, 6.3, .3);
   // snow-free winter touch: a small radio + calendar like the reference's details
   w.radio = mesh(new THREE.BoxGeometry(.7, .42, .26), M('#6b1f12'), 3.4, 1.55, Z0 + .15, scene); mesh(new THREE.CircleGeometry(.13, 16), M('#c8a24a', { metalness: .6 }), 3.25, 1.55, Z0 + .29, scene);
@@ -855,9 +864,9 @@ export function frame(G, t, dt) {
   world.npcs.forEach(n => updChar(n, dt));
   if (world.dog) stepDog(G, t, dt);
   if (world.perf) { const P = world.perf, c = P.c; if (P.t0 == null) P.t0 = t; const pt = t - P.t0;
-    if (P.kind === 'helaly') { /* stopped at the door: protests, then turns and walks off */ const leaving = pt > 7.2; if (leaving) { c.rotation.y += (0 - c.rotation.y) * Math.min(1, dt * 6); c.position.z += dt * 1.6; play(c, 'Walk'); } else { c.position.z = Math.max(7.45, c.position.z - dt * .9); c.rotation.y = Math.PI + Math.sin(pt * 3.1) * .35; play(c, pt > .7 ? 'Clapping' : 'Walk'); } P.extra.forEach((e, i) => { e.rotation.y = leaving ? Math.sin(pt * 2 + i) * .3 : 0; e.position.x += ((i ? 1.0 : .05) + Math.sin(pt * 2.4 + i * 2) * .12 - e.position.x) * Math.min(1, dt * 4); play(e, 'Idle'); }); P.box.visible = false; }
-    else if (P.kind === 'kahraba') { /* walks in through the door carrying the cassette, then dances in the middle */ if (c.position.z > -1.0 && pt < 3.2) { c.position.z -= dt * 3.0; c.rotation.y = Math.PI; play(c, 'Walk'); c.position.y = 0; } else { c.position.y = Math.abs(Math.sin(t * 6.5)) * .2; c.rotation.y = Math.PI + Math.sin(t * 2.4) * .9; play(c, 'Clapping'); } P.box.visible = true; P.box.position.set(c.position.x + Math.sin(c.rotation.y) * .1, 1.05 + c.position.y, c.position.z + Math.cos(c.rotation.y) * .25); P.box.rotation.y = c.rotation.y; P.box.scale.setScalar(.75); P.pool.position.set(c.position.x, .03, c.position.z); P.pool.material.color.setHSL((t * .25) % 1, 1, .55); }
-    else { c.position.y = Math.abs(Math.sin(t * 6.5)) * .25; c.rotation.y = P.kind === 'tannoura' ? t * 7 : Math.sin(t * 2.2) * 1.1; play(c, 'Clapping'); P.box.visible = P.kind === 'hoda'; P.box.position.set(c.position.x, 2.35 + c.position.y, c.position.z); P.box.rotation.y = c.rotation.y; P.pool.material.color.setHSL((t * .25) % 1, 1, .55); P.extra.forEach((e, i) => { e.position.y = Math.abs(Math.sin(t * 6 + i * 1.7)) * .15; e.rotation.y = Math.sin(t * 1.8 + i) * .8; play(e, 'Clapping'); }); }
+    if (P.kind === 'helaly') { /* stopped at the door: protests, then turns and walks off */ const leaving = pt > 7.2; if (leaving) { c.rotation.y += (0 - c.rotation.y) * Math.min(1, dt * 6); c.position.z += dt * 1.6; play(c, 'Walk'); } else { c.position.z = Math.max(7.45, c.position.z - dt * .9); c.rotation.y = Math.PI + Math.sin(pt * 2.2) * .2; play(c, pt > .7 ? 'Clapping' : 'Walk'); } P.extra.forEach((e, i) => { e.rotation.y = leaving ? Math.sin(pt * 2 + i) * .3 : 0; e.position.x += ((i ? 1.0 : .05) + Math.sin(pt * 2.4 + i * 2) * .12 - e.position.x) * Math.min(1, dt * 4); play(e, 'Idle'); }); P.box.visible = false; }
+    else if (P.kind === 'kahraba') { /* walks in through the door carrying the cassette, then dances in the middle */ if (c.position.z > -1.0 && pt < 3.2) { c.position.z -= dt * 3.0; c.rotation.y = Math.PI; play(c, 'Walk'); c.position.y = 0; } else { c.position.y = Math.abs(Math.sin(t * 4.2)) * .06; c.rotation.y = Math.PI + Math.sin(t * 1.7) * .45; play(c, 'Clapping'); } P.box.visible = true; P.box.position.set(c.position.x + Math.sin(c.rotation.y) * .1, 1.05 + c.position.y, c.position.z + Math.cos(c.rotation.y) * .25); P.box.rotation.y = c.rotation.y; P.box.scale.setScalar(.75); P.pool.position.set(c.position.x, .03, c.position.z); P.pool.material.color.setHSL((t * .25) % 1, 1, .55); }
+    else { c.position.y = Math.abs(Math.sin(t * 4.2)) * .07; c.rotation.y = P.kind === 'tannoura' ? t * 5 : Math.sin(t * 1.7) * .5; play(c, 'Clapping'); P.box.visible = P.kind === 'hoda'; P.box.position.set(c.position.x, 2.35 + c.position.y, c.position.z); P.box.rotation.y = c.rotation.y; P.pool.material.color.setHSL((t * .25) % 1, 1, .55); P.extra.forEach((e, i) => { e.position.y = Math.abs(Math.sin(t * 4 + i * 1.7)) * .05; e.rotation.y = Math.sin(t * 1.5 + i) * .4; play(e, 'Clapping'); }); }
     if (G) { const hp = c.getWorldPosition(new THREE.Vector3()); G.perfScr = project(hp.x, 2.3, hp.z); } }
   (world.walkers || []).forEach(k => { k.c.position.x += k.dir * k.sp * dt; if (k.c.position.x > 10) k.c.position.x = -10; if (k.c.position.x < -10) k.c.position.x = 10; k.c.rotation.y = k.dir > 0 ? Math.PI / 2 : -Math.PI / 2; updChar(k.c, dt); });
   const seen = new Set();
@@ -872,11 +881,11 @@ export function frame(G, t, dt) {
     const U = ch.userData; if (U.px == null || (p.walking && !U.settle)) { U.px = X; U.pz = Z; } else { const k = Math.min(1, dt * 8); U.px += (X - U.px) * k; U.pz += (Z - U.pz) * k; }
     U.settle = !p.walking && p.seated; if (p.walking && Math.hypot(X - U.px, Z - U.pz) > .02) { const k = Math.min(1, dt * 8); U.px += (X - U.px) * k; U.pz += (Z - U.pz) * k; } else if (p.walking) U.settle = false;
     X = U.px; Z = U.pz;
-    ch.position.set(X, lively ? Math.abs(Math.sin(t * (p.dance ? 6.5 : 9) + (p.ph || 0))) * (p.dance ? .2 : .15) : (p.seated && !p.walking ? SEAT_LIFT + (1 - (ch.userData.s || 1)) * .45 : 0), Z);
+    ch.position.set(X, lively ? Math.abs(Math.sin(t * (p.dance ? 4.2 : 7) + (p.ph || 0))) * (p.dance ? .06 : .08) : (p.seated && !p.walking ? SEAT_LIFT + (1 - (ch.userData.s || 1)) * .45 : 0), Z);
     let face = ch.rotation.y;
     if (p.walking) { const wx = p.wx != null ? p.wx : p.tx, wy = p.wy != null ? p.wy : p.ty; const dx = wx - p.x, dz = (wy - p.y) * (50 / 45); if (Math.abs(dx) + Math.abs(dz) > 1) face = Math.atan2(dx, dz); }
     else if (p.seated) face = p.seatFace; else face = 0;
-    if (p.dance && !p.walking) face = (p.seatFace || 0) + Math.sin(t * 2.4 + (p.ph || 0)) * 1.1;
+    if (p.dance && !p.walking) face = (p.seatFace || 0) + Math.sin(t * 1.7 + (p.ph || 0)) * .45;
     let d = face - ch.rotation.y; while (d > Math.PI) d -= Math.PI * 2; while (d < -Math.PI) d += Math.PI * 2; ch.rotation.y += (p.seated && !lively) ? d : d * Math.min(1, dt * 10);
     play(ch, p.walking ? 'Walk' : (p.seated && !lively) ? 'Sitting' : lively ? 'Clapping' : 'Idle');
     ch.userData.acc.forEach(a => { if (a.bone.name === 'Hips') a.obj.visible = !(p.seated && !lively); });
@@ -918,7 +927,7 @@ export function frame(G, t, dt) {
     };
     if (world.boy) { stepW(world.boy, G.boyQ, true); const b = world.boy.c; G.boyScr = project(b.position.x, 2.2, b.position.z); }
     const nh = G.helpers || 0; world.helpers = world.helpers || [];
-    while (world.helpers.length < nh) { const k = world.helpers.length; const hc = makeChar({ female: false, kid: false, skin: ['#c68642', '#f3c99a', '#a86b3c'][k % 3], shirt: ['#2e86ab', '#e94f37', '#3f7d20'][k % 3], pants: '#2d3047', hair: ['cap', 'short', 'cap'][k % 3], cap: '#f39c12', hcol: '#1b1b1b' }); const hm = [1.3 + k * .7, 6.6]; hc.position.set(hm[0], 0, hm[1]); hc.rotation.y = Math.PI; scene.add(hc); const tr = mesh(new THREE.CylinderGeometry(.22, .22, .02, 18), M('#c8c8c8', { metalness: .7, roughness: .3 }), 0, 1.25, .25, hc); tr.scale.setScalar(1 / hc.scale.x); world.helpers.push({ c: hc, home: hm, q: [], path: null, wait: 0 }); }
+    while (world.helpers.length < nh) { const k = world.helpers.length; const hc = makeChar({ female: false, kid: false, skin: ['#c68642', '#f3c99a', '#a86b3c'][k % 3], shirt: ['#2e86ab', '#e94f37', '#3f7d20'][k % 3], pants: '#2d3047', hair: ['cap', 'short', 'cap'][k % 3], cap: '#f39c12', hcol: '#1b1b1b', tray: true }); const hm = [1.3 + k * .7, 6.6]; hc.position.set(hm[0], 0, hm[1]); hc.rotation.y = Math.PI; scene.add(hc); world.helpers.push({ c: hc, home: hm, q: [], path: null, wait: 0 }); }
     world.helpers.forEach((h, k) => { stepW(h, G.helperQ && G.helperQ[k], false); });
     G.scr = { st: {} };
     const pj = o => { const p = o.getWorldPosition(new THREE.Vector3()); return project(p.x, p.y, p.z); };
@@ -1031,6 +1040,7 @@ function tableItems(order) { const g = new THREE.Group(); let k = 0; const n = (
   g.scale.setScalar(1.15); return g; }
 export function serveItems(spotIdx, order) { if (!world || !world.tables || !world.tables[spotIdx]) return; const [tx, z] = world.tables[spotIdx]; const g = tableItems(order); g.position.set(tx + (tx < 0 ? .1 : -.1), .87, z + .05); scene.add(g); setTimeout(() => { if (g.parent) g.parent.remove(g); }, 12000); }
 export function memInfo() { return R ? Object.assign({}, R.info.memory, { programs: R.info.programs.length }) : null; }
+export function dbgTray() { const h = world && world.helpers && world.helpers[0]; if (!h) return null; const T = h.c.userData.tray; if (!T) return ["notray", Object.keys(h.c.userData).join(","), (() => { const n = []; h.c.traverse(o => { if (o.isBone && /Arm|Palm/.test(o.name)) n.push(o.name); }); return n.join(","); })()]; const p = new THREE.Vector3(); T.palm.getWorldPosition(p); const q = new THREE.Vector3(); T.tr.getWorldPosition(q); return [p.toArray().map(v => +v.toFixed(2)), q.toArray().map(v => +v.toFixed(2)), h.c.position.toArray().map(v => +v.toFixed(2))]; }
 </script>
 <script type="text/plain" id="bguSrc">import {
 	BufferAttribute,
