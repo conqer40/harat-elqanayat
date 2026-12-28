@@ -175,6 +175,7 @@ canvas.fx{pointer-events:none}
     <div class="chip" id="cCafe" style="right:50%;top:51%;font-size:calc(var(--u)*3.6);padding:calc(var(--u)*.6) calc(var(--u)*3)"></div>
     <div class="chip" id="cFul" style="right:76%;top:44.5%"></div>
     <div class="sign" style="left:26%;width:48%;top:5.2%;height:5.6%;font-size:calc(var(--u)*5.6)">خريطة القنايات</div>
+    <button class="btn small orange" id="mUp" style="position:absolute;left:50%;transform:translateX(-50%);top:11.6%;white-space:nowrap;font-size:calc(var(--u)*3.6)">🛠 طوّر المكان</button>
     <div class="sign" style="left:7.6%;width:26.6%;top:17.6%;height:5.4%;font-size:calc(var(--u)*4.4)">مطعم شهد</div>
     <div class="sign" style="left:61.4%;width:31.8%;top:63.6%;height:6.2%;font-size:calc(var(--u)*5)">سوق الإتنين</div>
     <div class="chip" id="cMarket" style="right:23%;top:70.8%"></div>
@@ -763,6 +764,8 @@ function buildCafe2(G) {
   const bw = new THREE.Mesh(new THREE.BoxGeometry(RX * 2 + .6, 3.6, .4), [M('#6b4428'), M('#6b4428'), M('#4a2e1a'), M('#6b4428'), new THREE.MeshStandardMaterial({ map: ctex(1024, 420, (c, ww, hh) => { c.fillStyle = '#7a5034'; c.fillRect(0, 0, ww, hh); [[40, 330], [654, 330]].forEach(([x, wd]) => { c.fillStyle = '#c8d8e0'; c.fillRect(x, 150, wd, 230); c.fillStyle = '#e6eef2'; for (let k = 0; k < 6; k++) c.fillRect(x + 10 + k * 54, 300, 40, 70); c.fillStyle = '#3a2414'; c.fillRect(x, 140, wd, 12); for (let k = 0; k < 11; k++) { c.fillStyle = k % 2 ? '#f7ecd4' : '#b02a1a'; c.fillRect(x + k * wd / 11, 100, wd / 11, 42); } }); c.fillStyle = '#2a1a10'; c.fillRect(420, 160, 184, 260); for (let i = 0; i < 1500; i++) { c.fillStyle = `rgba(255,255,255,${srnd() * .04})`; c.fillRect(srnd() * ww, srnd() * hh, 3, 3); } }), roughness: .9 }), M('#6b4428')]);
   bw.position.set(0, 1.8, Z0 - .2); bw.castShadow = bw.receiveShadow = true; scene.add(bw); obsR(-8, -12, 8, Z0 + .1);
   w.tv = mesh(new THREE.BoxGeometry(1.9, 1.1, .1), [M('#111'), M('#111'), M('#111'), M('#111'), new THREE.MeshBasicMaterial({ map: footballTex() }), M('#111')], 0, 1.95, Z0 + .05, scene);
+  if (G.up && G.up.cafe_tv) { w.tv.scale.set(1.45, 1.45, 1); w.tv.position.y += .2; }
+  { const dl = (G.up && G.up.cafe_decor) || 0; const cols = ['#ffcf4a', '#ff7b3a', '#5fd1c0', '#ff5d7a']; for (let k = 0; k < dl * 4; k++) { const sd = k % 2 ? 1 : -1, zz = -6.5 + Math.floor(k / 2) * 2.2; const ln = lantern(cols[k % 4]); ln.position.set(sd * 3.9, 2.3, zz); scene.add(ln); w.lan.push(ln); } if (dl >= 2) { const b = bunting(-RX + .2, RX - .2, 2.6, -2.5, -2.5, 16); scene.add(b); w.bunt.push(b); } if (dl >= 3) { const b = bunting(-RX + .2, RX - .2, 2.6, 2.0, 2.0, 16); scene.add(b); w.bunt.push(b); } }
   mesh(new THREE.BoxGeometry(3.0, .45, .06), new THREE.MeshBasicMaterial({ map: textTex('قهوة عبدالفتاح', '#5a1a10', '#ffe9a8', 768, 116, 78) }), 0, 2.85, Z0 + .06, scene);
   for (let i = 0; i < 14; i++) { const b = mesh(new THREE.SphereGeometry(.05, 8, 6), new THREE.MeshStandardMaterial({ color: '#fff0c0', emissive: '#ffd27a', emissiveIntensity: 2.5 }), -RX + .3 + i * (RX * 2 - .6) / 13, 2.25 - Math.sin(i / 13 * Math.PI) * .25, Z0 + .1, scene); b.castShadow = false; }
   // front wall with entrance gap
@@ -770,7 +773,7 @@ function buildCafe2(G) {
   // tables: 2 columns x 3 rows, patterned cloths, dominoes, mixed chairs
   const CL = [['#9a6a4a', '#e0d2b0'], ['#b8a888', '#7a5a3a'], ['#7a4a3a', '#e0d2b0'], ['#b8a888', '#7a5a3a'], ['#9a6a4a', '#e0d2b0'], ['#6a5a48', '#e0d2b0']];
   const CH = ['#8a4a3a', '#4a5a6a', '#7a5a3a'];
-  LAYOUT.cafe.spots.forEach(([x, z], i) => { const dir = x < 0 ? 1 : -1; const tx = x + dir * .95; const t = cafeTable(CL[i][0], CL[i][1]); t.position.set(tx, 0, z); t.scale.set(.85, 1.08, .85); scene.add(t); obsC(tx, z, .55);
+  LAYOUT.cafe.spots.forEach(([x, z], i) => { const dir = x < 0 ? 1 : -1; const tx = x + dir * .95; const t = cafeTable(CL[i % 6][0], CL[i % 6][1]); t.position.set(tx, 0, z); t.scale.set(.85, 1.08, .85); scene.add(t); obsC(tx, z, .55);
     const c1 = i % 2 ? plasticChair2(CH[i % 3]) : woodChair(); c1.position.set(x, 0, z); c1.rotation.y = dir * Math.PI / 2; c1.scale.setScalar(1.08); scene.add(c1);
     const c2 = plasticChair2(CH[(i + 1) % 3]); c2.position.set(tx + dir * .95, 0, z); c2.rotation.y = -dir * Math.PI / 2; c2.scale.setScalar(1.08); scene.add(c2);
     { const comp = makeChar([{ female: false, skin: '#c68642', shirt: '#4a5a6a', pants: '#333', hair: 'short', hcol: '#222' }, { female: true, skin: '#e0ac69', shirt: '#7a4a3a', pants: '#333', hair: 'hijab', veil: '#cfc4a8', hcol: '#111' }, { female: false, skin: '#a86b3c', shirt: '#d9cbb0', pants: '#333', hair: 'imma', hcol: '#111', gal: true, galc: '#8d99ae' }, { female: false, skin: '#f3c99a', shirt: '#3f6a4a', pants: '#333', hair: 'cap', cap: '#2c3e50', hcol: '#111' }][i % 4]); comp.position.set(tx + dir * .95, 0, z); comp.rotation.y = -dir * Math.PI / 2; play(comp, 'Sitting', 0); comp.userData.acc.forEach(a => { if (a.bone.name === 'Hips') a.obj.visible = false; }); scene.add(comp); w.npcs.push(comp); } obsC(tx + dir * .95, z, .28);
@@ -915,7 +918,7 @@ export function frame(G, t, dt) {
     };
     if (world.boy) { stepW(world.boy, G.boyQ, true); const b = world.boy.c; G.boyScr = project(b.position.x, 2.2, b.position.z); }
     const nh = G.helpers || 0; world.helpers = world.helpers || [];
-    while (world.helpers.length < nh) { const k = world.helpers.length; const hc = makeChar({ female: false, kid: false, skin: ['#c68642', '#f3c99a', '#a86b3c'][k % 3], shirt: ['#2e86ab', '#e94f37', '#3f7d20'][k % 3], pants: '#2d3047', hair: ['cap', 'short', 'cap'][k % 3], cap: '#f39c12', hcol: '#1b1b1b' }); const hm = [[.6 + k * .75, 4.5]][0]; hc.position.set(hm[0], 0, hm[1]); hc.rotation.y = Math.PI; scene.add(hc); const tr = mesh(new THREE.CylinderGeometry(.22, .22, .02, 18), M('#c8c8c8', { metalness: .7, roughness: .3 }), 0, 1.25, .25, hc); tr.scale.setScalar(1 / hc.scale.x); world.helpers.push({ c: hc, home: hm, q: [], path: null, wait: 0 }); }
+    while (world.helpers.length < nh) { const k = world.helpers.length; const hc = makeChar({ female: false, kid: false, skin: ['#c68642', '#f3c99a', '#a86b3c'][k % 3], shirt: ['#2e86ab', '#e94f37', '#3f7d20'][k % 3], pants: '#2d3047', hair: ['cap', 'short', 'cap'][k % 3], cap: '#f39c12', hcol: '#1b1b1b' }); const hm = [1.3 + k * .7, 6.6]; hc.position.set(hm[0], 0, hm[1]); hc.rotation.y = Math.PI; scene.add(hc); const tr = mesh(new THREE.CylinderGeometry(.22, .22, .02, 18), M('#c8c8c8', { metalness: .7, roughness: .3 }), 0, 1.25, .25, hc); tr.scale.setScalar(1 / hc.scale.x); world.helpers.push({ c: hc, home: hm, q: [], path: null, wait: 0 }); }
     world.helpers.forEach((h, k) => { stepW(h, G.helperQ && G.helperQ[k], false); });
     G.scr = { st: {} };
     const pj = o => { const p = o.getWorldPosition(new THREE.Vector3()); return project(p.x, p.y, p.z); };
@@ -7907,7 +7910,7 @@ $('mMarket').onclick=()=>{sfx.tap();openLevels('market')};
 $('hAbout').onclick=()=>{sfx.tap();about()};
 $('hBoss').onclick=()=>{sfx.tap();meallem()};
 $('hParty').onclick=()=>{sfx.tap();audio();partyHome()};
-$('mPurse').onclick=()=>{sfx.tap();shop()};
+$('mPurse').onclick=()=>{sfx.tap();shop()};$('mUp').onclick=()=>{sfx.tap();shop()};
 $('mStar').onclick=()=>{sfx.tap();city()};
 
 /* ================= LEVELS ================= */
@@ -7947,17 +7950,37 @@ function openLevels(mode){lvMode=mode;const D=LV[mode];$('lvTitle').textContent=
 $('lvBack').onclick=()=>{sfx.tap();show('map')};
 
 /* ================= SHOP ================= */
+/* ---------- تطوير المكان: كل ركن بيتطور بالعملات اللي كسبتها من أي لعبة ---------- */
 const SHOP=[
-  {id:'cassette',ic:'📻',n:'كاسيت المهرجانات',d:'الركاب بيصبروا أكتر 25%',p:120,m:'bus'},
-  {id:'horn',ic:'📢',n:'ميكروفون التباع',d:'«نادي» يرجع أسرع',p:90,m:'bus'},
-  {id:'fare',ic:'💵',n:'كراسي جلد جديدة',d:'الركاب بيدّوا بقشيش أكتر (+2 ج)',p:220,m:'bus'},
-  {id:'copper',ic:'🍳',n:'طاسة نحاس',d:'الطعمية تتحرق أبطأ',p:110,m:'ful'},
-  {id:'slots',ic:'🔥',n:'طاسة كبيرة',d:'6 أماكن طعمية بدل 4',p:200,m:'ful'},
-  {id:'ladle',ic:'🥄',n:'مغرفة المعلم',d:'بقشيش أكتر 30%',p:160,m:'ful'}];
-function shop(after){modal(`<button class="roundbtn close" id="shX" data-ic="close"></button><h2>الدكان</h2><p>معاك <b><i class="cn"></i> ${save.coins}</b></p>
-${SHOP.map(it=>{const own=!!save.up[it.id];return`<div class="shopitem"><div class="ic">${it.ic}</div><div class="tx"><b>${it.n} ${it.m==='bus'?'🚐':'🥣'}</b><span>${it.d}</span></div>${own?'<b style="color:#2c8f22">✔ عندك</b>':`<button class="btn small orange" data-id="${it.id}" ${save.coins<it.p?'disabled':''}><i class="cn"></i> ${it.p}</button>`}</div>`}).join('')}`,m=>{
+  {id:'cafe_exp',m:'cafe',ic:'🪑',n:'توسعة القهوة',d:'ترابيزة زيادة = زبون زيادة في نفس الوقت',p:[400,900]},
+  {id:'cafe_stove',m:'cafe',ic:'🔥',n:'نصبة أسرع',d:'الشاي والقهوة والشيشة بيتحضّروا أسرع 15% كل مستوى',p:[180,380,700]},
+  {id:'cafe_decor',m:'cafe',ic:'🏮',n:'ديكور وفوانيس',d:'الزباين بتصبر أكتر 12% كل مستوى، والفوانيس بتزيد في القهوة',p:[150,320,600]},
+  {id:'cafe_tv',m:'cafe',ic:'📺',n:'شاشة كبيرة للماتشات',d:'بقشيش أكتر 15%، والشاشة بتكبر',p:[500]},
+  {id:'helpers',m:'cafe',ic:'👥',n:'مساعد قهوجي',d:'بيخدّم زباين لوحده بصينيته',p:[150,350,650]},
+  {id:'copper',m:'ful',ic:'🍳',n:'طاسة نحاس',d:'الطعمية تتحرق أبطأ',p:[110]},
+  {id:'slots',m:'ful',ic:'🔥',n:'طاسة كبيرة',d:'6 أماكن طعمية بدل 4',p:[200]},
+  {id:'ladle',m:'ful',ic:'🥄',n:'مغرفة المعلم',d:'بقشيش أكتر 30%',p:[160]},
+  {id:'ful_decor',m:'ful',ic:'🏮',n:'تجديد المطعم',d:'الزباين بتصبر أكتر 12% كل مستوى',p:[150,320,600]},
+  {id:'cassette',m:'bus',ic:'📻',n:'كاسيت المهرجانات',d:'الركاب بيصبروا أكتر 25%',p:[120]},
+  {id:'horn',m:'bus',ic:'📢',n:'ميكروفون التباع',d:'«نادي» يرجع أسرع',p:[90]},
+  {id:'fare',m:'bus',ic:'💵',n:'كراسي جلد جديدة',d:'الركاب بيدّوا بقشيش أكتر (+2 ج)',p:[220]},
+  {id:'bus_shade',m:'bus',ic:'⛱️',n:'مظلة وكراسي للموقف',d:'الركاب بيصبروا أكتر 12% كل مستوى',p:[150,320,600]},
+  {id:'mk_stall',m:'market',ic:'🧺',n:'فرشة أكبر',d:'بيع أكتر وبقشيش أكتر 15% كل مستوى',p:[250,550]},
+  {id:'mk_decor',m:'market',ic:'🏮',n:'زينة وفوانيس للسوق',d:'الزباين بتصبر أكتر 12% كل مستوى',p:[150,320,600]}];
+const SHOP_M={cafe:'☕ قهوة عبدالفتاح',ful:'🥣 مطعم شهد',bus:'🚐 موقف القنايات',market:'🧺 سوق الإتنين'};
+const upLv=id=>id==='helpers'?(save.helpers||0):save.up[id]===true?1:(save.up[id]|0);
+const PAT_UP={cafe:'cafe_decor',ful:'ful_decor',bus:'bus_shade',market:'mk_decor'};
+const upPat=m=>1+.12*upLv(PAT_UP[m]||'');
+const upTip=m=>m==='cafe'?1+.15*upLv('cafe_tv'):m==='market'?1+.15*upLv('mk_stall'):1;
+const CAFE_EXTRA=[[2.55,4.2,-Math.PI/2],[-2.55,4.0,Math.PI/2]];
+function cafeLayout(){if(!window.S3)return;const L=S3.LAYOUT.cafe;L.spots.length=6;L.face.length=6;for(let k=0;k<upLv('cafe_exp');k++){L.spots.push(CAFE_EXTRA[k].slice(0,2));L.face.push(CAFE_EXTRA[k][2])}}
+function shop(after,only){modal(`<button class="roundbtn close" id="shX" data-ic="close"></button><h2>🛠 طوّر المكان</h2><p style="font-size:calc(var(--u)*3.3)">اصرف العملات اللي كسبتها من أي لعبة على توسعة وتطوير الأركان. التطوير بيفضل معاك.</p><p>معاك <b><i class="cn"></i> ${save.coins}</b></p>
+${Object.keys(SHOP_M).filter(m=>!only||m===only).map(m=>`<h3 style="margin:.4em 0 .1em">${SHOP_M[m]}</h3>`+SHOP.filter(it=>it.m===m).map(it=>{const lv=upLv(it.id),max=it.p.length,full=lv>=max,pr=it.p[lv];
+  const dots=max>1?' '+Array.from({length:max},(_,k)=>k<lv?'●':'○').join(''):'';
+  return`<div class="shopitem"><div class="ic">${it.ic}</div><div class="tx"><b>${it.n}${dots}</b><span>${it.d}</span></div>${full?'<b style="color:#2c8f22">✔ '+(max>1?'آخر مستوى':'عندك')+'</b>':`<button class="btn small orange" data-id="${it.id}" ${save.coins<pr?'style="opacity:.5"':''}><i class="cn"></i> ${pr}</button>`}</div>`}).join('')).join('')}`,m=>{
   m.querySelector('#shX').onclick=()=>{closeModal();if(after)after()};
-  m.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{const it=SHOP.find(x=>x.id===b.dataset.id);if(save.coins<it.p)return;save.coins-=it.p;save.up[it.id]=true;persist();sfx.good();toast('✔ اشتريت '+it.n);refreshMap();shop(after)})})}
+  m.querySelectorAll('[data-id]').forEach(b=>b.onclick=()=>{const it=SHOP.find(x=>x.id===b.dataset.id);const lv=upLv(it.id),pr=it.p[lv];if(pr==null)return;if(save.coins<pr){sfx.lock();toast('محتاج '+pr+' ج، العب واكسب أكتر');return}
+    if(it.id==='helpers'){hireHelper(()=>shop(after,only));return}save.coins-=pr;save.up[it.id]=lv+1;persist();sfx.good();try{recSting('sfx_coins_pay')}catch(e){}toast('✔ '+it.n+(it.p.length>1?' مستوى '+(lv+1):''));refreshMap();shop(after,only)})})}
 
 /* ================= GAME CORE ================= */
 const cv=$('cv');let G=null;
@@ -7971,25 +7994,25 @@ function startLevel(mode,lvl){
   if(mode==='bus'){G.lines=D.lines[lvl];G.lineDefs=BUS_LINES;G.callCd=0;
     G.spots=LY.bus.spots.map(([X,Z])=>({x:LY.toX(X),y:LY.toY(Z),who:null}));
     G.buses=BUS_LINES.map((ln,i)=>({line:i,state:i<G.lines?'arrive':'off',k:.55+i*.08,load:0,cap:D.cap[lvl],seats:[],doorOpen:0,wheel:0,timer:0}))}
-  else if(mode==='cafe'){G.spots=LY.cafe.spots.map(([X,Z],i)=>({x:LY.toX(X),y:LY.toY(Z),who:null,seated:true,face:LY.cafe.face[i]}));
-    G.tray={tea:0,coffee:0,shisha:0};G.goalAt=(CAFE_MATCH.includes(lvl)||Math.random()<.35)?D.dur[lvl]*rnd(.38,.55):-1;G.story=(CAFE_STORY[lvl]||[]).map(x=>Object.assign({},x));G.st={tea:{t:0,busy:false,prep:1.6},coffee:{t:0,busy:false,prep:2.4},shisha:{t:0,busy:false,prep:3.4}};G.helpers=save.helpers||0;G.helperQ=[];G.hT=[];
+  else if(mode==='cafe'){cafeLayout();G.spots=LY.cafe.spots.map(([X,Z],i)=>({x:LY.toX(X),y:LY.toY(Z),who:null,seated:true,face:LY.cafe.face[i]}));
+    G.tray={tea:0,coffee:0,shisha:0};G.goalAt=(CAFE_MATCH.includes(lvl)||Math.random()<.35)?D.dur[lvl]*rnd(.38,.55):-1;G.story=(CAFE_STORY[lvl]||[]).map(x=>Object.assign({},x));{const f=1-.15*upLv('cafe_stove');G.st={tea:{t:0,busy:false,prep:1.6*f},coffee:{t:0,busy:false,prep:2.4*f},shisha:{t:0,busy:false,prep:3.4*f}}};G.helpers=save.helpers||0;G.helperQ=[];G.hT=[];
     if(lvl>=1){G.perf=VIPS[(lvl-1)%VIPS.length].id;G.perfAt=D.dur[lvl]*rnd(.3,.42);G.perfFree=true}}
   else if(mode==='market'){G.spots=LY.market.spots.map(([X,Z])=>({x:LY.toX(X),y:LY.toY(Z),who:null,seated:false,face:0}));G.tray={};GOODS.forEach(g=>G.tray[g.k]=0)}
   else{G.spots=LY.ful.spots.map(([X,Z],i)=>({x:LY.toX(X),y:LY.toY(Z),who:null,seated:LY.ful.seated[i],face:LY.ful.face[i]}));
     G.slots=Array.from({length:save.up.slots?6:4},()=>({st:'empty',t:0}));
     G.tray={ful:0,taam:0,bread:0};G.scoopT=0;G.burnT=save.up.copper?11:7.5}
-  try{S3.setMode(mode,G);S3.setDim&&S3.setDim(1)}catch(e){console.warn(e)}
+  G.up=Object.assign({},save.up,{cafe_decor:upLv('cafe_decor'),cafe_tv:upLv('cafe_tv'),mk_decor:upLv('mk_decor'),ful_decor:upLv('ful_decor'),bus_shade:upLv('bus_shade')});try{S3.setMode(mode,G);S3.setDim&&S3.setDim(1)}catch(e){console.warn(e)}
   if(!save.played[mode]){save.played[mode]=1;persist()}
   try{startAmbient(mode)}catch(e){}
   musicSet(mode);
-  if(mode==='cafe'){G.spawnT=99;setTimeout(()=>{if(G&&G.mode==='cafe'){for(let k=0;k<6;k++)cafeSpawn();G.spawnT=2.5}},300)}
+  if(mode==='cafe'){G.spawnT=99;setTimeout(()=>{if(G&&G.mode==='cafe'){for(let k=0;k<G.spots.length;k++)cafeSpawn();G.spawnT=2.5}},300)}
   updHud();show('game');banner(D.icon+' '+D.titles[lvl],'الهدف: '+G.goal[0]+' ج · المهمة: '+misText(mode,G.mis),2.4);if(mode==='cafe')cafeIntro();
   if(mode==='bus')setTimeout(()=>{if(G&&G.mode==='bus')sfx.honk()},300)}
 let bannerT;function banner(t,s,d){$('bnT').textContent=t;$('bnS').textContent=s||'';$('banner').classList.add('on');clearTimeout(bannerT);bannerT=setTimeout(()=>$('banner').classList.remove('on'),(d||1.5)*1000)}
 function updHud(){if(!G)return;const left=Math.max(0,Math.ceil(G.dur-Math.max(0,G.t)));$('hudTimer').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');$('hudTimer').classList.toggle('low',left<=10&&G.t>0);
   $('hudCoins').innerHTML='<i class="cn"></i> '+G.coins;const max=G.goal[2]*1.08;$('starfill').style.width=Math.min(100,G.coins/max*100)+'%';
   G.goal.forEach((g,i)=>{const e=$('sm'+(i+1));e.style.right=(g/max*100)+'%';const on=G.coins>=g;if(on&&!e.classList.contains('on')){sfx.star(i);}e.classList.toggle('on',on)})}
-function earn(n,x,y){if(n===0)return;setTimeout(misTick,0);if(n>0&&G){if(G.rushX>0)n*=2;if(G.tipX)n=Math.round(n*G.tipX)}G.coins=Math.max(0,G.coins+n);floatT(x,y,(n>0?'+':'')+n+' ج',n>0?'#ffe066':'#ff6b5a');
+function earn(n,x,y){if(n===0)return;setTimeout(misTick,0);if(n>0&&G){if(G.rushX>0)n*=2;if(G.tipX)n=Math.round(n*G.tipX);n=Math.round(n*upTip(G.mode))}G.coins=Math.max(0,G.coins+n);floatT(x,y,(n>0?'+':'')+n+' ج',n>0?'#ffe066':'#ff6b5a');
   if(n>0){for(let i=0;i<Math.min(6,1+n/4);i++)G.flyers.push({x:x+rnd(-15,15),y:y+rnd(-10,10),t:-i*.06});sfx.coin()}else sfx.bad();updHud()}
 function floatT(x,y,s,col,size){G.floats.push({x,y,s,col:col||'#fff',t:0,size:size||30})}
 function personHit(p,x,y){if(window.S3&&p.scr){const w=Math.max(28,p.scr.hw*1.25);return x>p.scr.hx-w&&x<p.scr.hx+w&&y>p.scr.hy-70&&y<p.scr.fy+8&&(G.mode==='bus'||!G.scr||G.scr.counterY==null||y<G.scr.counterY)}const s=(p.s||1)*(p.look.kid?.74:1);return x>p.x-40*s&&x<p.x+40*s&&y>p.y-250*s&&y<p.y+8}
@@ -8010,7 +8033,7 @@ cv.addEventListener('pointerdown',e=>{if(!G||G.paused||G.over||curScreen!=='game
 $('bPause').onclick=()=>{if(!G||G.over)return;sfx.tap();G.paused=true;modal(`<h2>استراحة</h2><div class="col"><button class="btn" id="pR">${ic('play')} كمّل</button><button class="btn orange" id="pA">من الأول</button><button class="btn brown" id="pM">${ic('map')} الخريطة</button></div>`,m=>{
   m.querySelector('#pR').onclick=()=>{closeModal();G.paused=false};m.querySelector('#pA').onclick=()=>startLevel(G.mode,G.lvl);m.querySelector('#pM').onclick=()=>{closeModal();stopAmbient();musicSet('menu');G=null;show('map')}})};
 
-function spawnPerson(spot,extra){const sx=clamp(spot.x+rnd(-160,160),-20,W+20);const p=Object.assign({look:makeLook(),x:sx,y:H+50,tx:spot.x,ty:spot.seated?spot.y+26:spot.y,spot,state:'walkin',walking:true,ph:rnd(0,6),mood:1},extra);spot.who=p;G.people.push(p);return p}
+function spawnPerson(spot,extra){const sx=clamp(spot.x+rnd(-160,160),-20,W+20);const p=Object.assign({look:makeLook(),x:sx,y:H+50,tx:spot.x,ty:spot.seated?spot.y+26:spot.y,spot,state:'walkin',walking:true,ph:rnd(0,6),mood:1},extra);spot.who=p;if(p.pat){const k=upPat(G.mode);p.pat*=k;if(p.patMax)p.patMax*=k}G.people.push(p);return p}
 function leave(p,angry){if(angry&&p.onAngry){const f=p.onAngry;p.onAngry=null;f(p)}if(p.seated&&G.mode==='cafe'){const ny=p.y+24;if(!window.S3||!S3.walkable||S3.walkable(p.x,ny))p.y=ny}p.state='leave';p.walking=true;p.seated=false;p.cheer=false;if(p.spot){p.spot.who=null;p.spot=null}p.tx=clamp(p.x+rnd(-120,120),-30,W+30);p.ty=H+60;if(angry){p.mood=0;G.combo=0;G.lost++;if(G.mode==='cafe'&&Math.random()<.5)recSting('sfx_cup_fall');floatT(p.scr?p.scr.hx:p.x,p.scr?p.scr.hy-20:p.y-100,pick(['يوه! أنا ماشي','إيه التأخير ده!','مش فاضيلك!']),'#ff8a7a',22);sfx.bad();G.shake=.25}}
 function stepPeople(dt){G.people.forEach(p=>{p.ph+=dt;if(p.state==='walkin'||p.state==='leave'||p.state==='board'){const sp=p.state==='board'?120:110;
     const key=p.tx+','+p.ty;if(p._pk!==key){p._pk=key;p.path=(window.S3&&S3.pathL)?(S3.pathL(p.x,p.y,p.tx,p.ty)||[]):[]}
@@ -8515,9 +8538,10 @@ function cafeIntro(){G.paused=true;const D=G.D,i=G.lvl;const inv=G.perf?PERFORME
   modal(`<h2>المستوى ${i+1}</h2><p style="font-weight:900;font-size:calc(var(--u)*4.8);margin:.1em 0">${D.titles[i]}</p><p style="font-size:calc(var(--u)*3.6)">${CAFE_STORY_TXT[i]||''}</p>
 <div class="row" style="gap:calc(var(--u)*2.4);font-size:calc(var(--u)*3.4);font-weight:800"><span>⭐ ${G.goal[0]} ج</span><span>⭐⭐ ${G.goal[1]} ج</span><span>⭐⭐⭐ ${G.goal[2]} ج</span></div>
 <p style="font-size:calc(var(--u)*3.3)">المهمة: ${misText('cafe',G.mis)}</p>${inv?`<p style="font-size:calc(var(--u)*3.6)">🎉 ${G.perfFree?'ضيف الليلة':'عازم'}: <b>${inv.n}</b>، جاي في نص الوردية</p>${G.perfFree?`<button class="btn brown small" id="iInv">🎤 اختار ضيف تاني</button>`:''}`:`<button class="btn brown small" id="iInv">🎤 اعزم حد مشهور (اختياري)</button>`}
+<button class="btn small brown" id="iUp">🛠 طوّر القهوة</button>
 ${(save.helpers||0)<3?`<button class="btn small orange" id="iHire">👥 وظّف مساعد (${HELPER_COST[save.helpers||0]} ج) · معاك ${save.helpers||0}</button>`:`<p style="font-size:calc(var(--u)*3.3)">👥 معاك 3 مساعدين</p>`}
 <div class="col"><button class="btn" id="iGo">يلا نشتغل ▶</button></div><p style="font-size:calc(var(--u)*3.2)">محفظتك <i class="cn"></i> ${save.coins}</p>`,m=>{
-    m.querySelector('#iGo').onclick=()=>{sfx.tap();closeModal();G.paused=false};const hb=m.querySelector('#iHire');if(hb)hb.onclick=()=>{sfx.tap();hireHelper(cafeIntro)};const b=m.querySelector('#iInv');if(b)b.onclick=()=>{sfx.tap();invitePick()}})}
+    m.querySelector('#iGo').onclick=()=>{sfx.tap();closeModal();G.paused=false};m.querySelector('#iUp').onclick=()=>{sfx.tap();shop(()=>{if(G&&G.mode==='cafe'&&G.t<1){startLevel('cafe',G.lvl)}else cafeIntro()},'cafe')};const hb=m.querySelector('#iHire');if(hb)hb.onclick=()=>{sfx.tap();hireHelper(cafeIntro)};const b=m.querySelector('#iInv');if(b)b.onclick=()=>{sfx.tap();invitePick()}})}
 function invitePick(){modal(`<h2>اعزم حد مشهور</h2><p style="font-size:calc(var(--u)*3.4)">هييجي في نص الوردية، والزباين هيزوّدوا البقشيش لحد آخرها.</p>
 ${PERFORMERS.map(f=>`<div class="shopitem"><div class="ic">${f.ic}</div><div class="tx"><b>${f.n}</b><span>${f.d}</span></div><button class="btn small orange" data-f="${f.id}" ${save.coins<f.p?'style="opacity:.45"':''}>${f.p} ج</button></div>`).join('')}
 <p style="font-size:calc(var(--u)*3.2)">معاك <i class="cn"></i> ${save.coins}</p><button class="btn brown" id="iBack">رجوع</button>`,m=>{
