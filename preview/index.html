@@ -10294,7 +10294,7 @@ function glow(c,x,y,r,col,a){const g=c.createRadialGradient(x,y,0,x,y,r);g.addCo
 const SKINS=['#f3c99a','#e0ac69','#c68642','#a86b3c','#f7d7b5'];
 const SHIRTS=['#2e86ab','#e94f37','#3f7d20','#f6ae2d','#7b2d8b','#1b998b','#d1495b','#00798c','#6a4c93','#ef8354'];
 const VEILS=['#e76f51','#2a9d8f','#e9c46a','#f4a261','#8e44ad','#c0392b','#16a085','#f06292','#457b9d'];
-function makeLook(){const female=Math.random()<.45;const kid=Math.random()<.12;
+function makeLook(fp){const female=Math.random()<(fp==null?.45:fp);const kid=Math.random()<.12;
   return{female,kid,skin:pick(SKINS),shirt:pick(SHIRTS),pants:pick(['#2d3047','#4a4e69','#5c4033','#22333b','#3d405b']),
     hair:female?(Math.random()<.8?'hijab':'long'):pick(['short','cap','bald','imma','short','short']),
     hcol:pick(['#1b1b1b','#3b2416','#5a3825']),veil:pick(VEILS),cap:pick(['#c0392b','#2c3e50','#f39c12','#27ae60']),
@@ -10630,7 +10630,7 @@ cv.addEventListener('pointerdown',e=>{if(!G||G.paused||G.over||curScreen!=='game
 $('bPause').onclick=()=>{if(!G||G.over)return;sfx.tap();G.paused=true;modal(`<h2>استراحة</h2><div class="col"><button class="btn" id="pR">${ic('play')} كمّل</button><button class="btn orange" id="pA">من الأول</button><button class="btn brown" id="pM">${ic('map')} الخريطة</button></div>`,m=>{
   m.querySelector('#pR').onclick=()=>{closeModal();G.paused=false};m.querySelector('#pA').onclick=()=>startLevel(G.mode,G.lvl);m.querySelector('#pM').onclick=()=>{closeModal();stopAmbient();musicSet('menu');G=null;show('map')}})};
 
-function spawnPerson(spot,extra){const sx=clamp(spot.x+rnd(-160,160),-20,W+20);const p=Object.assign({look:makeLook(),x:sx,y:H+50,tx:spot.x,ty:spot.seated?spot.y+26:spot.y,spot,state:'walkin',walking:true,ph:rnd(0,6),mood:1},extra);spot.who=p;if(p.pat){const k=upPat(G.mode)*Math.max(.7,1-.04*(G.br||0));p.pat*=k;if(p.patMax)p.patMax*=k}G.people.push(p);return p}
+function spawnPerson(spot,extra){const sx=clamp(spot.x+rnd(-160,160),-20,W+20);const p=Object.assign({look:makeLook(G.mode==='cafe'?.15:null),x:sx,y:H+50,tx:spot.x,ty:spot.seated?spot.y+26:spot.y,spot,state:'walkin',walking:true,ph:rnd(0,6),mood:1},extra);spot.who=p;if(p.pat){const k=upPat(G.mode)*Math.max(.7,1-.04*(G.br||0));p.pat*=k;if(p.patMax)p.patMax*=k}G.people.push(p);return p}
 function leave(p,angry){if(angry&&p.onAngry){const f=p.onAngry;p.onAngry=null;f(p)}if(p.seated&&G.mode==='cafe'){const ny=p.y+24;if(!window.S3||!S3.walkable||S3.walkable(p.x,ny))p.y=ny}p.state='leave';p.walking=true;p.seated=false;p.cheer=false;if(p.spot){p.spot.who=null;p.spot=null}p.tx=clamp(p.x+rnd(-120,120),-30,W+30);p.ty=H+60;if(angry){p.mood=0;G.combo=0;G.lost++;if(G.mode==='cafe'&&Math.random()<.5)recSting('sfx_cup_fall');floatT(p.scr?p.scr.hx:p.x,p.scr?p.scr.hy-20:p.y-100,pick(['يوه! أنا ماشي','إيه التأخير ده!','مش فاضيلك!']),'#ff8a7a',22);sfx.bad();G.shake=.25}}
 function stepPeople(dt){G.people.forEach(p=>{p.ph+=dt;if(p.state==='walkin'||p.state==='leave'||p.state==='board'){const sp=p.state==='board'?120:110;
     const key=p.tx+','+p.ty;if(p._pk!==key){p._pk=key;p.path=(window.S3&&S3.pathL)?(S3.pathL(p.x,p.y,p.tx,p.ty)||[]):[]}
@@ -11170,8 +11170,8 @@ const PERFORMERS=[{id:'hoda',n:'حودة المزيكاتي',d:'جاي بالس�
 const VIPS=PERFORMERS.filter(f=>f.vip);
 /* real clips are only inside the private build (song_vip_*); the public link plays the scene with bubbles */
 const VIPA={el:null};
-function vipClip(id,secs){return songUrl(id).then(u=>{if(!u||!G)return false;if(!VIPA.el)VIPA.el=new Audio();const a=VIPA.el;a.src=u;a.currentTime=0;a.volume=save.set.sfx?1:0;a.play().catch(()=>{});duckAll(.15,secs||10);return true})}
-function vipStop(){if(VIPA.el)VIPA.el.pause()}
+function vipClip(id,secs){return songUrl(id).then(u=>{if(!u||!G)return false;if(!VIPA.el)VIPA.el=new Audio();const a=VIPA.el;a.src=u;a.currentTime=0;a.loop=(secs||10)>16;clearTimeout(VIPA.t);VIPA.t=setTimeout(()=>{if(VIPA.el===a){a.pause();a.loop=false}},(secs||10)*1000);a.volume=save.set.sfx?1:0;a.play().catch(()=>{});duckAll(.15,secs||10);return true})}
+function vipStop(){if(VIPA.el){VIPA.el.pause();VIPA.el.loop=false}clearTimeout(VIPA.t)}
 function duckAll(level,secs){duckSongs(level,secs);if(REC.cur&&ac){const g=REC.cur.g.gain,t0=ac.currentTime,v=g.value;g.cancelScheduledValues(t0);g.setTargetAtTime(v*level,t0,.08);g.setTargetAtTime(v,t0+secs,.4)}}
 const CAFE_STORY_TXT=['أول يوم ليك صبي في قهوة عبدالفتاح. المعلم بيقولك: الزبون اللي يستنى كتير بيمشي، خلّي بالك.','العصر في القنايات، والموظفين راجعين من الزقازيق وعايزين شاي يفوّقهم.','ماتش الأهلي الليلة! الحارة كلها جاية تتفرج، وميدو وصحابه حاجزين من بدري.','ليلة الخميس، والشباب قاعدين للطاولة والدومنه لحد الفجر.','السهرة زحمة، والماتش التاني شغال على التلفزيون.','معلمين السوق قاعدين يتفقوا على أسعار سوق الإتنين. طلباتهم تقيلة وبقشيشهم حلو.','ماتش الزمالك! الأهلاوية والزملكاوية في قهوة واحدة… ربنا يستر.','بعد الفطار، والقهوة مليانة لحد السحور، والشيشة شغالة.','فرح ابن عم سعيد في الحارة، والمعازيم نازلين القهوة قبل الزفّة.','المعلم عبدالفتاح مسافر وسايبلك القهوة. ورّيه إنك قدها.'];
 function storyIntro(){const st=(STORY_TXT[G.mode]||[])[G.lvl];if(!st)return;G.paused=true;const D=G.D,i=G.lvl;
@@ -11196,11 +11196,11 @@ function partyStart(){const f=PERFORMERS.find(x=>x.id===G.perf);G.perfDone=true;
   try{S3.addPerformer&&S3.addPerformer(f.look,f.id)}catch(e){}crowdRoar(1.2);try{navigator.vibrate&&navigator.vibrate([40,40,40])}catch(e){}
   if(save.set.music&&!save.set.mySong){songFor('party');if(SONG.g&&ac){SONG.g.gain.cancelScheduledValues(ac.currentTime);SONG.g.gain.setTargetAtTime(SONG_VOL*1.8,ac.currentTime,.3)}}
   G.people.forEach(p=>{if(!p.npc&&p.state!=='leave')p.dance=true});for(let k=0;k<3;k++)setTimeout(()=>{if(G&&G.party>0){const p=cafeSpawn();if(p)setTimeout(()=>{if(G&&G.party>0)p.dance=true},2500)}},800+k*900)}
-function vipStart(f){G.party=10;G.vip=f;G.vipT=0;G.tipX=1.5;banner(f.ic+' '+f.n+(f.noDance?' على باب القهوة!':' وصل!'),f.noDance?'الناس واقفة على الباب ومش راضية تدخّله 😅':'القهوة كلها بترقص 🎉 والبقشيش زاد لحد آخر الوردية',2.4);
+function vipStart(f){G.party=20;G.vip=f;G.vipT=0;G.tipX=1.5;banner(f.ic+' '+f.n+(f.noDance?' على باب القهوة!':' وصل!'),f.noDance?'الناس واقفة على الباب ومش راضية تدخّله 😅':'القهوة كلها بترقص 🎉 والبقشيش زاد لحد آخر الوردية',2.4);
   try{S3.addPerformer&&S3.addPerformer(f.look,f.id)}catch(e){}crowdRoar(f.noDance?.6:1.2);try{navigator.vibrate&&navigator.vibrate([40,40,40])}catch(e){}
-  vipClip(f.clip,10).then(ok=>{if(!ok&&!f.noDance&&save.set.music&&!save.set.mySong)songFor('party')});
+  vipClip(f.clip,20).then(ok=>{if(!ok&&!f.noDance&&save.set.music&&!save.set.mySong)songFor('party')});
   if(!f.noDance){G.people.forEach(p=>{if(!p.npc&&p.state!=='leave')p.dance=true});for(let k=0;k<2;k++)setTimeout(()=>{if(G&&G.party>0){const p=cafeSpawn();if(p)setTimeout(()=>{if(G&&G.party>0)p.dance=true},2000)}},2200+k*900)}}
-function vipOverlay(c){const f=G.vip;if(!f||!(G.party>0)||!G.perfScr)return;G.vipT+=1/60;const el=10-G.party;let ln=null;f.lines.forEach(l=>{if(el>=l[0])ln=l});if(!ln)return;
+function vipOverlay(c){const f=G.vip;if(!f||!(G.party>0)||!G.perfScr)return;G.vipT+=1/60;const el=20-G.party;let ln=null;f.lines.forEach(l=>{if(el>=l[0])ln=l});if(!ln)return;
   const sp=G.perfScr;let x=sp.x,y=sp.y-8;if(ln[1]==='c'){x=sp.x+(f.noDance?-70:60);y=sp.y-60}x=clamp(x,110,W-110);y=clamp(y,90,H-140);
   c.font="900 17px 'Cairo','Segoe UI',Tahoma,sans-serif";const w=Math.min(300,c.measureText(ln[2]).width+30);c.save();c.fillStyle=ln[1]==='p'?'#fff6d8':'#ffffff';c.strokeStyle=ln[1]==='p'?'#e8892a':'#555';c.lineWidth=2.5;rr(c,x-w/2,y-34,w,34,14);c.fill();c.stroke();c.restore();txt(c,ln[2],x,y-17,17,'#3a1a08',900)}
 function partyEnd(){vipStop();G.vip=null;G.party=0;G.people.forEach(p=>p.dance=false);try{S3.removePerformer&&S3.removePerformer()}catch(e){}if(SONG.corner==='party'&&!G.over){songFor('cafe');if(SONG.g&&ac)SONG.g.gain.setTargetAtTime(SONG_VOL,ac.currentTime,.4)}toast('الفنان مشي… والبقشيش لسه زيادة 😉')}
