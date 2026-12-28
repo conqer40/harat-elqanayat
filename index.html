@@ -7622,8 +7622,10 @@ new MutationObserver(()=>document.querySelectorAll('#mcard [data-ic]').forEach(e
 /* ================= SAVE ================= */
 const SAVE_KEY='haratna_save_v1';
 function freshSave(){return{coins:0,stars:{bus:Array(10).fill(0),ful:Array(10).fill(0),cafe:Array(10).fill(0),market:Array(10).fill(0)},mis:{},played:{},city:{},up:{},set:{sfx:true,music:true}}}
-function loadSave(){const d=freshSave();try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(s){d.coins=s.coins|0;if(s.stars){['bus','ful','cafe','market'].forEach(k=>{if(Array.isArray(s.stars[k]))d.stars[k]=d.stars[k].map((v,i)=>s.stars[k][i]|0)})}d.up=s.up||{};d.mis=s.mis||{};d.played=s.played||{};d.city=s.city||{};d.helpers=Math.min(3,s.helpers|0);if(s.partyNames)d.partyNames=s.partyNames;d.ml=s.ml||null;Object.assign(d.set,s.set||{})}}catch(e){}return d}
+function loadSave(){const d=freshSave();try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(s){d.coins=s.coins|0;if(s.stars){['bus','ful','cafe','market'].forEach(k=>{if(Array.isArray(s.stars[k]))d.stars[k]=d.stars[k].map((v,i)=>s.stars[k][i]|0)})}d.up=s.up||{};d.mis=s.mis||{};d.played=s.played||{};d.city=s.city||{};d.helpers=Math.min(3,s.helpers|0);if(s.partyNames)d.partyNames=s.partyNames;d.ml=s.ml||null;d.giftM=s.giftM|0;Object.assign(d.set,s.set||{})}}catch(e){}return d}
 let save=loadSave();
+/* test gift for Mohamed: ?gift=hawy-million gives 1,000,000 coins once on this phone */
+try{const g=new URLSearchParams(location.search).get('gift');if(g==='hawy-million'&&!save.giftM){save.coins=Math.max(save.coins,1000000);save.giftM=1;localStorage.setItem(SAVE_KEY,JSON.stringify(save));setTimeout(()=>{try{toast('🎁 مليون عملة وصلتك! جرّب كل حاجة')}catch(e){}},2500)}}catch(e){}
 function persist(){try{localStorage.setItem(SAVE_KEY,JSON.stringify(save))}catch(e){}try{ACC.queue()}catch(e){}}
 const totalStars=()=>[...save.stars.bus,...save.stars.ful,...save.stars.cafe,...save.stars.market].reduce((a,b)=>a+b,0);
 
