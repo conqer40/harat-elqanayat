@@ -561,7 +561,7 @@ function stepParts(dt) { parts = parts.filter(p => { p.life += dt; const a = 1 -
 
 /* ================= layout (shared with game logic) ================= */
 /* the sitting clip puts the thighs at seat level: lift seated people so they rest on the seat instead of sinking into it */
-let SEAT_LIFT = .12, SEAT_FWD = .4;
+let SEAT_LIFT = .12, SEAT_FWD = .4, EG_FWD = .16;
 export function setSeatLift(v, f) { SEAT_LIFT = v; if (f != null) SEAT_FWD = f; }
 export const LAYOUT = {
   bus: { bays: [-3.75, -1.25, 1.25, 3.75], bayZ: -3.9, doorDX: 1.35, doorZ: -3.2, spots: [[-2.7, 1.8], [0, 1.8], [2.7, 1.8], [-2.7, 4.5], [0, 4.5], [2.7, 4.5]] },
@@ -840,9 +840,9 @@ function buildCafe2(G) {
   const CL = [['#9a6a4a', '#e0d2b0'], ['#b8a888', '#7a5a3a'], ['#7a4a3a', '#e0d2b0'], ['#b8a888', '#7a5a3a'], ['#9a6a4a', '#e0d2b0'], ['#6a5a48', '#e0d2b0']];
   const CH = ['#8a4a3a', '#4a5a6a', '#7a5a3a'];
   LAYOUT.cafe.spots.forEach(([x, z], i) => { const dir = x < 0 ? 1 : -1; const tx = x + dir * .95; const t = cafeTable(CL[i % 6][0], CL[i % 6][1]); t.position.set(tx, 0, z); t.scale.set(.85, 1.08, .85); scene.add(t); obsC(tx, z, .55);
-    const c1 = egChair(() => i % 2 ? plasticChair2(CH[i % 3]) : woodChair()); c1.position.set(x, 0, z); c1.rotation.y = dir * Math.PI / 2; if (!c1.userData.eg) c1.scale.setScalar(1.08); scene.add(c1);
+    const c1 = egChair(() => i % 2 ? plasticChair2(CH[i % 3]) : woodChair()); c1.position.set(x, 0, z); c1.rotation.y = dir * Math.PI / 2; if (!c1.userData.eg) c1.scale.setScalar(1.08); else w.egSeat = true; scene.add(c1);
     const c2 = egChair(() => plasticChair2(CH[(i + 1) % 3])); c2.position.set(tx + dir * .95, 0, z); c2.rotation.y = -dir * Math.PI / 2; if (!c2.userData.eg) c2.scale.setScalar(1.08); scene.add(c2);
-    { const comp = makeChar([{ female: false, skin: '#c68642', shirt: '#4a5a6a', pants: '#333', hair: 'short', hcol: '#222' }, { female: true, skin: '#e0ac69', shirt: '#7a4a3a', pants: '#333', hair: 'hijab', veil: '#cfc4a8', hcol: '#111' }, { female: false, skin: '#a86b3c', shirt: '#d9cbb0', pants: '#333', hair: 'imma', hcol: '#111', gal: true, galc: '#8d99ae' }, { female: false, skin: '#f3c99a', shirt: '#3f6a4a', pants: '#333', hair: 'cap', cap: '#2c3e50', hcol: '#111' }][i % 4]); comp.position.set(tx + dir * .95, 0, z); comp.rotation.y = -dir * Math.PI / 2; play(comp, 'Sitting', 0); comp.userData.acc.forEach(a => { if (a.bone.name === 'Hips') a.obj.visible = false; }); scene.add(comp); w.npcs.push(comp); } obsC(tx + dir * .95, z, .28);
+    { const comp = makeChar([{ female: false, skin: '#c68642', shirt: '#4a5a6a', pants: '#333', hair: 'short', hcol: '#222' }, { female: true, skin: '#e0ac69', shirt: '#7a4a3a', pants: '#333', hair: 'hijab', veil: '#cfc4a8', hcol: '#111' }, { female: false, skin: '#a86b3c', shirt: '#d9cbb0', pants: '#333', hair: 'imma', hcol: '#111', gal: true, galc: '#8d99ae' }, { female: false, skin: '#f3c99a', shirt: '#3f6a4a', pants: '#333', hair: 'cap', cap: '#2c3e50', hcol: '#111' }][i % 4]); comp.position.set(tx + dir * .95 - (w.egSeat ? dir * EG_FWD : 0), w.egSeat ? SEAT_LIFT : 0, z); comp.rotation.y = -dir * Math.PI / 2; play(comp, 'Sitting', 0); comp.userData.acc.forEach(a => { if (a.bone.name === 'Hips') a.obj.visible = false; }); scene.add(comp); w.npcs.push(comp); } obsC(tx + dir * .95, z, .28);
     const cs = new THREE.Mesh(new THREE.PlaneGeometry(2.6, 1.9), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, opacity: .75, depthWrite: false })); cs.rotation.x = -Math.PI / 2; cs.position.set(tx, .02, z - .2); scene.add(cs);
     (w.tables = w.tables || [])[i] = [tx, z];
     { const own = tableItems(i % 3 === 0 ? { tea: 1 } : i % 3 === 1 ? { coffee: 1 } : { tea: 2 }); own.scale.setScalar(.95); own.children[0].visible = false; own.position.set(tx + dir * .3, .87, z - .1); scene.add(own); }
@@ -958,7 +958,7 @@ export function frame(G, t, dt) {
     const lively = p.cheer || p.dance;
     let X = X_(p.x) + sx, Z = Z_(p.y);
     /* seated: hips on the middle of the seat, not in the backrest; standing up (goal, dance): step out beside the chair */
-    if (p.seated && !p.walking) { if (lively) Z += .58; else { X += Math.sin(p.seatFace || 0) * SEAT_FWD; Z += Math.cos(p.seatFace || 0) * SEAT_FWD; } }
+    if (p.seated && !p.walking) { if (lively) Z += .58; else { const sf = (world && world.egSeat) ? EG_FWD : SEAT_FWD; X += Math.sin(p.seatFace || 0) * sf; Z += Math.cos(p.seatFace || 0) * sf; } }
     const U = ch.userData; if (U.px == null || (p.walking && !U.settle)) { U.px = X; U.pz = Z; } else { const k = Math.min(1, dt * 8); U.px += (X - U.px) * k; U.pz += (Z - U.pz) * k; }
     U.settle = !p.walking && p.seated; if (p.walking && Math.hypot(X - U.px, Z - U.pz) > .02) { const k = Math.min(1, dt * 8); U.px += (X - U.px) * k; U.pz += (Z - U.pz) * k; } else if (p.walking) U.settle = false;
     X = U.px; Z = U.pz;
