@@ -1272,42 +1272,91 @@ export function addPerformer(look, kind) {
   if (kind === 'zaffa') [{ female: true, skin: '#e0ac69', shirt: '#ffffff', pants: '#ffffff', hair: 'hijab', veil: '#ffffff', hcol: '#111' }, { female: false, skin: '#c68642', shirt: '#222', pants: '#222', hair: 'short', hcol: '#111' }].forEach((lk, i) => { const e = makeChar(lk); e.position.set(i ? .9 : -.9, 0, -1.1); scene.add(e); world.npcs.push(e); world.perf.extra.push(e); });
 }
 function makeDog() {
-  const g = new THREE.Group(); const fur = M('#c8955a', { roughness: .9 }), dark = M('#7a5230'), wh = M('#f1e4cc');
-  mesh(new THREE.CapsuleGeometry(.17, .5, 6, 12), fur, 0, .42, 0, g).rotation.x = Math.PI / 2;
-  mesh(new THREE.SphereGeometry(.14, 12, 10), wh, 0, .36, .2, g).scale.set(1, .8, 1.2);
-  const head = new THREE.Group(); head.position.set(0, .66, .38); g.add(head);
-  mesh(new THREE.SphereGeometry(.15, 14, 12), fur, 0, 0, 0, head);
-  const jaw = mesh(new THREE.BoxGeometry(.13, .07, .18), wh, 0, -.06, .14, head); mesh(new THREE.BoxGeometry(.14, .08, .17), fur, 0, .01, .14, head); mesh(new THREE.SphereGeometry(.035, 8, 6), M('#111'), 0, .03, .23, head);
-  [-1, 1].forEach(sd => { mesh(new THREE.SphereGeometry(.025, 8, 6), M('#111'), sd * .06, .06, .12, head); const e = mesh(new THREE.ConeGeometry(.06, .16, 8), dark, sd * .09, .14, -.02, head); e.rotation.z = -sd * .5; });
-  const legs = []; [[-.1, .22], [.1, .22], [-.1, -.22], [.1, -.22]].forEach(([x, z]) => { const l = new THREE.Group(); l.position.set(x, .32, z); mesh(new THREE.CylinderGeometry(.045, .04, .32, 8), fur, 0, -.16, 0, l); mesh(new THREE.SphereGeometry(.05, 8, 6), wh, 0, -.32, .02, l); g.add(l); legs.push(l); });
-  const tail = new THREE.Group(); tail.position.set(0, .5, -.32); mesh(new THREE.CylinderGeometry(.03, .015, .32, 6), fur, 0, .14, 0, tail); tail.rotation.x = -.6; g.add(tail);
-  const cs = new THREE.Mesh(new THREE.PlaneGeometry(.9, .9), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false })); cs.rotation.x = -Math.PI / 2; cs.position.y = .02; g.add(cs);
-  g.scale.setScalar(1.25); g.userData = { head, jaw, legs, tail }; return g;
+  // Egyptian baladi dog: sandy coat, darker back, white chest and socks, red collar
+  const g = new THREE.Group(); const fur = M('#d2a065', { roughness: .85 }), back = M('#9c6a3a', { roughness: .85 }), wh = M('#f4e9d6', { roughness: .85 }), blk = M('#141010', { roughness: .4 });
+  const body = new THREE.Group(); body.position.y = .5; g.add(body);
+  mesh(new THREE.SphereGeometry(.2, 16, 12), fur, 0, 0, .14, body).scale.set(.95, 1.05, 1.25);
+  mesh(new THREE.SphereGeometry(.17, 16, 12), fur, 0, .01, -.16, body).scale.set(.9, .9, 1.25);
+  mesh(new THREE.SphereGeometry(.15, 14, 10), back, 0, .07, -.02, body).scale.set(.9, .6, 2.1);
+  mesh(new THREE.SphereGeometry(.13, 12, 10), wh, 0, -.06, .26, body).scale.set(.85, 1.1, .8);
+  const neck = mesh(new THREE.CylinderGeometry(.08, .11, .26, 12), fur, 0, .16, .3, body); neck.rotation.x = .7;
+  mesh(new THREE.TorusGeometry(.095, .022, 8, 18), M('#c62828', { roughness: .5 }), 0, .18, .32, body).rotation.x = Math.PI / 2 + .7;
+  mesh(new THREE.CylinderGeometry(.03, .03, .01, 10), M('#f2c94c', { metalness: .8, roughness: .3 }), 0, .1, .42, body).rotation.x = Math.PI / 2;
+  const head = new THREE.Group(); head.position.set(0, .82, .5); g.add(head);
+  mesh(new THREE.SphereGeometry(.13, 16, 12), fur, 0, 0, 0, head).scale.set(1, .95, 1.05);
+  const snout = mesh(new THREE.CylinderGeometry(.045, .075, .17, 12), fur, 0, -.04, .14, head); snout.rotation.x = Math.PI / 2;
+  mesh(new THREE.SphereGeometry(.03, 10, 8), blk, 0, -.02, .23, head).scale.set(1.2, .9, 1);
+  const jaw = new THREE.Group(); jaw.position.set(0, -.08, .06); head.add(jaw);
+  mesh(new THREE.BoxGeometry(.07, .03, .14), wh, 0, 0, .06, jaw);
+  mesh(new THREE.BoxGeometry(.05, .012, .08), M('#d9606a'), 0, .018, .07, jaw);
+  [-1, 1].forEach(sd => {
+    mesh(new THREE.SphereGeometry(.026, 10, 8), wh, sd * .055, .04, .095, head);
+    mesh(new THREE.SphereGeometry(.016, 8, 6), blk, sd * .058, .042, .113, head);
+    const ear = new THREE.Group(); ear.position.set(sd * .075, .1, -.02); ear.rotation.z = -sd * .28; head.add(ear);
+    mesh(new THREE.ConeGeometry(.05, .17, 4), back, 0, .08, 0, ear).scale.set(1, 1, .45);
+    mesh(new THREE.ConeGeometry(.032, .12, 4), M('#e8b3a0'), 0, .065, .012, ear).scale.set(1, 1, .3);
+  });
+  const legs = []; [[-.1, .26, 1], [.1, .26, 1], [-.1, -.26, 0], [.1, -.26, 0]].forEach(([x, z, f]) => {
+    const l = new THREE.Group(); l.position.set(x, .44, z);
+    mesh(new THREE.CylinderGeometry(.05, .04, .22, 10), f ? fur : back, 0, -.1, 0, l);
+    mesh(new THREE.CylinderGeometry(.034, .03, .22, 10), fur, 0, -.3, f ? .01 : -.02, l);
+    mesh(new THREE.SphereGeometry(.042, 10, 8), wh, 0, -.42, .025, l).scale.set(1, .6, 1.4);
+    g.add(l); legs.push(l);
+  });
+  const tail = new THREE.Group(); tail.position.set(0, .58, -.36); g.add(tail);
+  const t1 = mesh(new THREE.CylinderGeometry(.03, .022, .18, 8), back, 0, .08, 0, tail); t1.rotation.x = -.3;
+  const t2 = mesh(new THREE.CylinderGeometry(.022, .01, .16, 8), fur, 0, .2, .05, tail); t2.rotation.x = .6;
+  tail.rotation.x = -.5;
+  const cs = new THREE.Mesh(new THREE.PlaneGeometry(.8, 1.1), new THREE.MeshBasicMaterial({ map: shadowTex, transparent: true, depthWrite: false })); cs.rotation.x = -Math.PI / 2; cs.position.y = .02; g.add(cs);
+  g.scale.setScalar(1.55); g.userData = { head, jaw, legs, tail, body }; return g;
 }
+// behind the stall, between the duck and fish crates, where the player can see it over the counter
+const DOG_Z = 1.45, DOG_X = .7, TZ_X = -.5;
 export function addDogScene() {
   if (!world || cur !== 'market') return; removeDogScene();
-  const dog = makeDog(); dog.position.set(.55, 0, -.6); dog.rotation.y = -Math.PI / 2; scene.add(dog);
-  const tz = makeChar({ female: true, skin: '#e0ac69', shirt: '#8e44ad', pants: '#333', hair: 'hijab', veil: '#f4a261', hcol: '#111' }); tz.position.set(-.45, 0, -.6); tz.rotation.y = Math.PI / 2; scene.add(tz); world.npcs.push(tz);
+  const dog = makeDog(); dog.position.set(4.6, 0, DOG_Z); dog.rotation.y = -Math.PI / 2; scene.add(dog);
+  const tz = makeChar({ female: true, skin: '#e0ac69', shirt: '#8e44ad', pants: '#333', hair: 'hijab', veil: '#f4a261', hcol: '#111' }); tz.position.set(TZ_X, 0, DOG_Z); tz.rotation.y = Math.PI / 2; scene.add(tz); world.npcs.push(tz);
   const spoon = new THREE.Group(); mesh(new THREE.CylinderGeometry(.012, .012, .32, 6), M('#a0702a'), 0, 0, 0, spoon).rotation.z = Math.PI / 2; mesh(new THREE.SphereGeometry(.04, 8, 6), M('#a0702a'), .17, 0, 0, spoon).scale.set(1, .4, 1); mesh(new THREE.SphereGeometry(.025, 6, 5), M('#e8c070'), .17, .02, 0, spoon); scene.add(spoon);
-  world.dog = { dog, tz, spoon, t: 0 };
+  const dust = []; for (let i = 0; i < 6; i++) { const d = new THREE.Mesh(new THREE.SphereGeometry(.12, 8, 6), new THREE.MeshBasicMaterial({ color: '#cbb48a', transparent: true, opacity: 0, depthWrite: false })); d.userData.a = 0; scene.add(d); dust.push(d); }
+  const ring = new THREE.Mesh(new THREE.RingGeometry(.25, .32, 24), new THREE.MeshBasicMaterial({ color: '#fff3c4', transparent: true, opacity: 0, side: THREE.DoubleSide, depthWrite: false })); scene.add(ring);
+  world.dog = { dog, tz, spoon, dust, ring, t: 0, dk: 0 };
 }
-export function removeDogScene() { if (!world || !world.dog) return; const D = world.dog; scene.remove(D.dog); scene.remove(D.spoon); scene.remove(D.tz); const k = world.npcs.indexOf(D.tz); if (k >= 0) world.npcs.splice(k, 1); world.dog = null; }
+export function removeDogScene() { if (!world || !world.dog) return; const D = world.dog; [D.dog, D.spoon, D.tz, D.ring, ...D.dust].forEach(o => scene.remove(o)); const k = world.npcs.indexOf(D.tz); if (k >= 0) world.npcs.splice(k, 1); if (world.crates && world.crates[4]) world.crates[4].rotation.z = 0; world.dog = null; }
+function dogPuff(D, x, z) { const d = D.dust[D.dk++ % D.dust.length]; d.position.set(x + (Math.random() - .5) * .2, .1, z + (Math.random() - .5) * .2); d.userData.a = 1; d.scale.setScalar(.6); }
 function stepDog(G, t, dt) {
-  const D = world.dog; D.t += dt; const T = D.t * 1000, U = D.dog.userData;
-  const slap = T > 12700 && T < 13400, after = T >= 13400;
-  U.tail.rotation.z = Math.sin(t * (T < 5800 ? 18 : 4)) * (T < 5800 ? .6 : .15);
+  const D = world.dog; D.t += dt; const T = D.t * 1000, U = D.dog.userData, dog = D.dog;
+  // 0-1.6 s: trots in along the back of the stall; from 13.9 s: runs off
+  const enter = Math.min(1, T / 1600), slap = T > 12700 && T < 13400, after = T >= 13400, leave = T > 13900;
+  let x = 4.6 + (DOG_X - 4.6) * (1 - Math.pow(1 - enter, 2)), moving = enter < 1;
+  if (leave) { const k = (T - 13900) / 1000; x = DOG_X + k * k * 3 + k * 2.4; moving = true; dog.rotation.y = Math.PI / 2; }
+  else dog.rotation.y = -Math.PI / 2;
+  const sit = !moving && !slap && T > 1800 && T < 12700;
+  const gait = moving ? Math.sin(t * 22) : 0;
+  U.legs[0].rotation.x = gait * .7; U.legs[1].rotation.x = -gait * .7; U.legs[2].rotation.x = -gait * .7; U.legs[3].rotation.x = gait * .7;
+  if (moving && Math.random() < dt * 14) dogPuff(D, x - (dog.rotation.y > 0 ? .4 : -.4), DOG_Z);
+  // sitting: rear down, front up
+  U.body.rotation.x = sit ? -.35 : 0; U.body.position.y = sit ? .42 : .5 + Math.abs(gait) * .03;
+  U.legs[2].position.y = U.legs[3].position.y = sit ? .3 : .44; if (sit) { U.legs[2].rotation.x = U.legs[3].rotation.x = -1.2; }
+  U.head.position.set(0, sit ? .9 : .82, sit ? .44 : .5);
+  U.tail.rotation.z = Math.sin(t * (T < 5800 || after ? 18 : 4)) * (T < 5800 || after ? .7 : .12);
   U.head.rotation.z = T > 2600 && T < 5800 ? Math.sin(t * 3) * .25 : 0;
-  U.jaw.position.y = (T > 2600 && T < 5800) ? -.1 : -.06;
+  U.jaw.rotation.x = (T > 2600 && T < 5800) ? .5 : (T > 8500 && T < 9600 ? Math.abs(Math.sin(t * 14)) * .45 : 0);
   U.head.rotation.y = T > 5800 && T < 12700 ? Math.sin(t * 9) * .3 : 0;
+  // bark ring when it complains
+  const br = T > 8500 && T < 9600 ? ((T - 8500) % 360) / 360 : -1; D.ring.material.opacity = br < 0 ? 0 : (1 - br) * .8; D.ring.scale.setScalar(1 + br * 1.6); D.ring.position.set(x - 1.0, 1.5, DOG_Z); D.ring.lookAt(cam.position);
   // the slap: rears up and swings a front paw
   const k = slap ? Math.sin((T - 12700) / 700 * Math.PI) : 0;
-  D.dog.rotation.z = 0; D.dog.rotation.x = 0; D.dog.position.y = k * .25; U.legs[0].rotation.x = -k * 2.2; U.legs[1].rotation.x = -k * 1.2; D.dog.position.x = .55 - k * .3;
+  if (slap) { U.legs[0].rotation.x = -k * 2.2; U.legs[1].rotation.x = -k * 1.2; }
+  dog.position.set(x - k * .3, k * .25, DOG_Z);
+  // fish crate shakes as it bumps past on the way out
+  const fc = world.crates && world.crates[4]; if (fc) fc.rotation.z = T > 13900 && T < 14500 ? Math.sin(t * 40) * .05 : 0;
+  D.dust.forEach(d => { if (d.userData.a > 0) { d.userData.a -= dt * 1.6; d.material.opacity = Math.max(0, d.userData.a) * .5; d.scale.setScalar(.6 + (1 - d.userData.a) * 1.4); d.position.y += dt * .3; } });
   // spoon: held out, yanked back at 5.8s
-  const reach = T < 5800 ? Math.min(1, T / 1200) : Math.max(0, 1 - (T - 5800) / 250);
-  D.spoon.position.set(-.2 + reach * .35, 1.0 - reach * .2, -.6); D.spoon.visible = !after;
-  const tz = D.tz; if (after) { tz.position.x = Math.max(-1.0, tz.position.x - dt * 2.5); tz.rotation.z = Math.sin(t * 20) * .05 * Math.max(0, 1 - (T - 13400) / 1500); } play(tz, T > 5800 && T < 12700 ? 'Clapping' : 'Idle');
+  const reach = T < 5800 ? Math.min(1, Math.max(0, (T - 1600) / 1000)) : Math.max(0, 1 - (T - 5800) / 250);
+  D.spoon.position.set(TZ_X + .3 + reach * .35, 1.0 - reach * .2, DOG_Z); D.spoon.visible = !after;
+  const tz = D.tz; if (after) { tz.position.x = Math.max(TZ_X - .6, tz.position.x - dt * 2.5); tz.rotation.z = Math.sin(t * 20) * .05 * Math.max(0, 1 - (T - 13400) / 1500); } play(tz, T > 5800 && T < 12700 ? 'Clapping' : 'Idle');
   if (slap && !D.shook) { D.shook = true; cam.position.x += .15; setTimeout(() => { cam.position.x -= .15; }, 120); }
-  G.dogScr = { dog: project(D.dog.position.x, 1.3, -.6), tz: project(tz.position.x, 2.2, -.6), t: T };
+  G.dogScr = { dog: project(dog.position.x, 1.9, DOG_Z), tz: project(tz.position.x, 2.2, DOG_Z), t: T };
 }
 export function removePerformer() { if (!world || !world.perf) return; const P = world.perf; [P.c, ...P.extra].forEach(c => { scene.remove(c); const k = world.npcs.indexOf(c); if (k >= 0) world.npcs.splice(k, 1); }); scene.remove(P.box); scene.remove(P.pool); world.perf = null; }
 export function setDim(k) { if (R) R.toneMappingExposure = 1.0 * k; }
