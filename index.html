@@ -9007,7 +9007,7 @@ new MutationObserver(()=>document.querySelectorAll('#mcard [data-ic]').forEach(e
 
 /* ================= SAVE ================= */
 const SAVE_KEY='haratna_save_v1';
-function freshSave(){return{coins:0,stars:{bus:Array(10).fill(0),ful:Array(10).fill(0),cafe:Array(10).fill(0),market:Array(10).fill(0)},mis:{},played:{},city:{},up:{},set:{sfx:true,music:true}}}
+function freshSave(){return{coins:0,stars:{bus:Array(20).fill(0),ful:Array(20).fill(0),cafe:Array(20).fill(0),market:Array(20).fill(0)},mis:{},played:{},city:{},up:{},set:{sfx:true,music:true}}}
 function loadSave(){const d=freshSave();try{const s=JSON.parse(localStorage.getItem(SAVE_KEY)||'null');if(s){d.coins=s.coins|0;if(s.stars){['bus','ful','cafe','market'].forEach(k=>{if(Array.isArray(s.stars[k]))d.stars[k]=d.stars[k].map((v,i)=>s.stars[k][i]|0)})}d.up=s.up||{};d.mis=s.mis||{};d.played=s.played||{};d.city=s.city||{};d.helpers=Math.min(3,s.helpers|0);if(s.partyNames)d.partyNames=s.partyNames;d.ml=s.ml||null;d.giftM=s.giftM|0;Object.assign(d.set,s.set||{})}}catch(e){}return d}
 let save=loadSave();
 /* test gift for Mohamed: ?gift=hawy-million gives 1,000,000 coins once on this phone */
@@ -9331,7 +9331,12 @@ const LV={
     dur:[75,80,85,90,90,95,95,100,100,105],spawn:[5.0,4.6,4.3,4.0,3.7,3.4,3.3,3.2,3.1,3.0],pat:[24,22,21,20,19,18,18,17,17,16],cx:[1,2,2,2,3,3,3,3,3,3],
     goal:[[40,80,115],[70,135,190],[95,180,250],[120,230,320],[140,265,360],[160,300,410],[175,330,450],[190,355,485],[205,380,520],[220,405,555]],
     mis:[['served',5],['deal',2],['veg',8],['fish',6],['cheese',8],['duck',6],['acc',6],['deal',6],['served',22],['lost',0]]}};
-const NLV=10,STARS_MAX=NLV*3*4;
+const LV_MORE={"bus": ["خناقة على الدور", "عريس رايح يخطب", "رحلة المدرسة", "مطر الشتا", "عزومة في الزقازيق", "الكمسري الجديد", "سبوع ابن الأسطى", "مشوار الامتحانات", "ليلة رأس السنة", "كبير السواقين"], "cafe": ["جلسة صلح", "عودة المغترب", "ليلة الكوتشينة", "كتب كتاب في القهوة", "دوري الطاولة", "المعلم زعلان", "نتيجة الثانوية", "سهرة السيما", "المطرب الشعبي", "كبير القهوجية"], "ful": ["عيش الفرن قطع", "فطار الجامع", "زيارة الحماة", "نتيجة الإعدادية", "طابور الموظفين", "عربية الفول اتعطلت", "نصبة العيد", "فطار الرحلة", "صبحية فرح", "شيخ الفوالين"], "market": ["الحاجة أم سعيد", "جهاز العروسة", "مطر على الفرشة", "البياع الجديد", "سوق المدارس", "فصال الستات", "سمك قبل شم النسيم", "سرقة في السوق", "سوق المولد", "كبير سوق الإتنين"]};
+(function(){for(const k in LV){const D=LV[k];for(let i=10;i<20;i++){const j=i-9;D.titles[i]=LV_MORE[k][i-10];D.dur[i]=Math.min(125,D.dur[9]+j*2);D.spawn[i]=+(D.spawn[9]*Math.pow(.965,j)).toFixed(2);D.pat[i]=Math.max(8,Math.round(D.pat[9]-j*.5));
+  if(D.cx)D.cx[i]=3;if(D.lines)D.lines[i]=4;if(D.cap)D.cap[i]=D.cap[9]+Math.floor(j/3);if(D.change)D.change[i]=Math.min(.7,D.change[9]+j*.01);
+  D.goal[i]=D.goal[9].map(g=>Math.round(g*(1+.09*j)));const m=D.mis[i-10];D.mis[i]=m[0]==='lost'?[m[0],Math.max(0,m[1]-1)]:[m[0],Math.round(m[1]*1.6+j)]}}})();
+const STORY_TXT={"bus": ["أول يوم ليك تبّاع في موقف القنايات. الأسطى سيد بيقولك: «نادي بصوت عالي، والراكب اللي يستنى كتير بيروح لغيرك».", "الصبح بدري، والموظفين والطلبة واقفين على الرصيف. أم محمد شايلة شنط الخضار ومستعجلة على مشوار الدكتور.", "طلبة الجامعة رايحين الزقازيق، وواحد منهم نسي الكارنيه وعايز ينزل بنص أجرة… هتسامحه؟", "النهارده سوق الإتنين، والناس جاية من البلاد المجاورة شايلة فراخ وبط وأقفاص. الموقف زحمة على الآخر.", "قطر المحطة اتأخر ساعة، والركاب نازلين كلهم مرة واحدة. لازم توزّعهم على العربيات بسرعة.", "طلبة الزراعة عندهم امتحان عملي، وكل واحد عايز يوصل قبل الباب ما يتقفل.", "مولد سيدي القنايات والناس رايحة وجاية بالطبل والمزمار. الحارة كلها نازلة.", "ليلة العيد، والكل رايح يشتري هدوم العيال. الزحمة تقيلة بس البقشيش حلو.", "آخر عربية بالليل، وفيه واحدة ست كبيرة لوحدها. الأسطى بيقولك: «ماتمشيش غير لما تتطمن إنها ركبت».", "الأسطى سيد تعبان النهارده وسايبلك الموقف كله. ورّيه إنك قدها.", "اتنين سواقين اتخانقوا على الدور، والركاب واقفين مستنيين. لازم تنظّم الطابور وتهدّي النفوس.", "عريس لابس بدلة جديدة ورايح يخطب، ومعاه أمه وعلبة جاتوه كبيرة. متأخرين ومحتاجين عربية فاضية حالًا.", "رحلة المدرسة الابتدائي رايحة الإسماعيلية، والعيال مبسوطين وصوتهم عالي. عدّهم كويس قبل ما العربية تتحرك.", "المطر نازل جامد، والناس مستخبية تحت المظلة. الكل عايز يركب الأول قبل ما يتبل.", "الحاج عبده عامل عزومة في الزقازيق، وعيلته كلها رايحة. محتاجين عربيتين ورا بعض.", "الكمسري الجديد مش عارف الخطوط، وبيلخبط الركاب. ساعده تعرّفه كل خط رايح فين.", "سبوع ابن الأسطى سيد، والسواقين جايبين شربات وحلويات للموقف كله.", "أيام امتحانات الثانوية، والطلبة متوترين. أي تأخير ممكن يضيّع على حد الامتحان.", "ليلة رأس السنة، والشباب رايحين يتفسحوا. الموقف شغال لحد الفجر.", "سواقين القنايات كلهم مجتمعين النهارده عشان يختاروا كبير الموقف. ده يومك."], "cafe": ["اتنين جيران متخانقين على حتة أرض، والمعلم عزمهم في القهوة يتصالحوا. خلي الشاي يهدّي النفوس.", "ابن الحارة راجع من الخليج بعد 5 سنين، والحارة كلها جاية تسلم عليه في القهوة.", "ليلة كوتشينة طويلة، والشباب قاعدين للفجر. الطلبات مابتخلصش.", "كتب كتاب ابن المعلم هيتعمل في القهوة! المأذون جاي والشربات جاهز.", "دوري الطاولة السنوي بدأ، وكل ترابيزة عليها ماتش وجمهور.", "المعلم عبدالفتاح زعلان عشان الإيراد قليل. ورّيه وردية مايعرفش يزعل بعدها.", "نتيجة الثانوية طالعة، والعيلات بتحتفل في القهوة بالشاي والحلويات.", "التلفزيون جايب فيلم عربي قديم، والحارة كلها قاعدة تتفرج كأنها سيما.", "مطرب شعبي مشهور معدّي على القنايات، والكل مستني يغني في القهوة.", "المعلمين في القنايات كلهم جايين يشوفوك. لو الوردية عدّت تمام هتبقى كبير القهوجية."], "ful": ["أول يوم ليك في مطعم شهد. الست شهد بتقولك: «الفول لازم يطلع سخن، والطعمية مقرمشة، والزبون مايستناش».", "طابور الصبح طويل، والعمال عايزين يفطروا قبل الوردية. سندوتشات بسرعة!", "الطعمية لسه طالعة من الزيت والريحة مالية الشارع. الناس جاية من آخر الحارة.", "فطار المدارس، والأمهات واقفين بالعيال. كل واحدة عايزة سندوتشين فول وواحد طعمية.", "يوم سوق الإتنين، والفلاحين جايين من الفجر جعانين. الطلبات كبيرة.", "الجمعة الصبح، والرجالة طالعين من الجامع على المطعم على طول.", "سحور رمضان، والشارع منور بالفوانيس. الكل عايز فول بالزيت الحار قبل الأذان.", "عمال المعمار جايين جعانين جدًا، وطلباتهم تقيلة. بس بيدفعوا كويس.", "صبحية العيد، والعيال لابسين جديد. الفول والطعمية والبيض عشان الفطار الكبير.", "الست شهد مسافرة لبنتها، وسايبالك المطعم. خليه يكسب أكتر ما كان.", "العيش خلص من الفرن، والزباين مستنية. لازم تتصرف بسرعة قبل ما يزعلوا.", "المصلّين خارجين من صلاة الفجر، وإمام الجامع طالب فطار لكل اللي في الدرس.", "حماة الأسطى جاية تزور، والأسطى عايز الفطار يطلع يشرّف قدامها.", "نتيجة الإعدادية ظهرت، والأهالي بيعزموا الجيران على فول وطعمية.", "الموظفين في طابور طويل قبل الشغل، وكل واحد عايز يمشي في دقيقتين.", "عربية الفول بتاعة الحارة اللي جنبنا اتعطلت، وزباينها كلهم جايين عندك النهارده.", "أول يوم العيد، والمطعم فاتح بدري. النصبة لازم تكون جاهزة من الفجر.", "رحلة الشباب رايحة البحر، وطالبين 30 سندوتش ياخدوهم معاهم.", "صبحية فرح بنت الحاج حسن، والمعازيم عايزين فطار يليق بالعيلة.", "الفوالين في القنايات كلهم جايين يدوقوا فولك. لو عجبهم هتبقى شيخ الفوالين."], "market": ["أول يوم ليك في فرشة سوق الإتنين. المعلم بيقولك: «البيع شطارة، والزبون اللي تكسبه النهارده هيرجعلك كل أسبوع».", "الستات جايين بدري، وكلهم عايزين يفاصلوا. اعرف تبيع من غير ما تخسر.", "الشمس ضاربة الضهر، والزحمة على أشدها. كل الفرش مليانة.", "مفتش مجلس المدينة معدّي على السوق النهارده. خلي فرشتك نضيفة ومنظمة.", "يوم الجبنة البلدي، والجبنة جاية طازة من الريف. الكل عايز ياخد قبل ما تخلص.", "قرب العيد، والناس بتشتري بط وفراخ. صوت الفراخ مالي السوق.", "قبل المغرب الكل مستعجل يروّح، والزباين عايزين يخلصوا بسرعة.", "سوق رمضان: ياميش وعطارة وفوانيس. الحارة كلها نازلة تشتري.", "السوق قبل العيد بيوم، والزحمة مش طبيعية. بيع كل اللي معاك!", "المعلم عبد الرحيم كبر وعايز حد يمسك الفرشة الكبيرة. ده امتحانك.", "الحاجة أم سعيد زبونة قديمة، بتفاصل في كل حاجة بس بتشتري كتير. استحملها وكسبها.", "بنت الحاج فتحي هتتجوز، وأمها جاية تشتري جهاز العروسة كله من السوق.", "المطر نزل فجأة على الفرشة، ولازم تلحق البضاعة وتبيع قبل ما تبوظ.", "بياع جديد فرش جنبك وبيكسّر الأسعار. ورّيه إن الزباين بتيجي للأمانة مش للرخص.", "المدارس قربت، والأمهات بيشتروا شنط ولبس وإكسسوارات للعيال.", "الستات عاملين حلقة فصال جماعي على الفرشة. خلي بالك من حسابك.", "شم النسيم بكرة، والكل عايز فسيخ ورنجة وسمك. الطلب على السمك نار.", "حرامي خطف شنطة ست في السوق، والبياعين كلهم وقفوا جنبها. السوق متكاتف النهارده.", "مولد القنايات والسوق شغال لحد نص الليل، بحمص وحلاوة ولعب للعيال.", "بياعين السوق كلهم هيختاروا كبيرهم النهارده. خلّي فرشتك هي الأشهر."]};
+const NLV=20,STARS_MAX=NLV*3*4;
 /* one mission per level: shown at the start, checked as you play, paid once with a bonus */
 const MIS_IT={tea:'شاي',coffee:'قهوة',shisha:'شيشة',ful:'طبق فول',taam:'طعمية',bread:'رغيف عيش',veg:'خضار',cheese:'جبنة',spice:'عطارة',duck:'بط',fish:'سمك',cloth:'جلاليب',acc:'إكسسوار'};
 function misText(mode,m){const[t,n]=m;if(t==='served')return(mode==='bus'?'ركّب ':'خدّم ')+n+(mode==='bus'?' ركاب':' زباين');if(t==='combo')return'اعمل كومبو ×'+n;if(t==='lost')return n?'ما يزعلش منك أكتر من '+n:'ولا زبون يزعل منك';if(t[0]==='l'&&t.length===2)return'ركّب '+n+' لخط '+BUS_LINES[+t[1]].n;if(t==='deal')return'اتفق مع '+n+' زباين في الفصال';return(mode==='market'?'بيع ':'قدّم ')+n+' '+MIS_IT[t]}
@@ -9358,22 +9363,39 @@ const SHOP=[
   {id:'cafe_decor',m:'cafe',ic:'🏮',n:'ديكور وفوانيس',d:'الزباين بتصبر أكتر 12% كل مستوى، والفوانيس بتزيد في القهوة',p:[150,320,600]},
   {id:'cafe_tv',m:'cafe',ic:'📺',n:'شاشة كبيرة للماتشات',d:'بقشيش أكتر 15%، والشاشة بتكبر',p:[500]},
   {id:'helpers',m:'cafe',ic:'👥',n:'مساعد قهوجي',d:'بيخدّم زباين لوحده بصينيته',p:[150,350,650]},
+  {id:'cafe_chairs',m:'cafe',ic:'🪑',n:'كراسي خيزران مريحة',d:'الزباين بتصبر أكتر 8% كل مستوى',p:[250,600,1200],eff:{pat:.08}},
+  {id:'cafe_radio',m:'cafe',ic:'📻',n:'راديو الست والطرب',d:'بقشيش أكتر 6% كل مستوى',p:[300,700,1500],eff:{tip:.06}},
+  {id:'cafe_fridge',m:'cafe',ic:'🧊',n:'تلاجة مشروبات ساقعة',d:'بقشيش أكتر 10% كل مستوى',p:[900,2500],eff:{tip:.1}},
+  {id:'cafe_games',m:'cafe',ic:'🎲',n:'طاولة ودومنة وكوتشينة',d:'زباين أكتر بتيجي 6% كل مستوى',p:[400,1000,2200],eff:{spawn:.06}},
   {id:'copper',m:'ful',ic:'🍳',n:'طاسة نحاس',d:'الطعمية تتحرق أبطأ',p:[110]},
   {id:'slots',m:'ful',ic:'🔥',n:'طاسة كبيرة',d:'6 أماكن طعمية بدل 4',p:[200]},
   {id:'ladle',m:'ful',ic:'🥄',n:'مغرفة المعلم',d:'بقشيش أكتر 30%',p:[160]},
   {id:'ful_decor',m:'ful',ic:'🏮',n:'تجديد المطعم',d:'الزباين بتصبر أكتر 12% كل مستوى، وزينة وفوانيس في المطعم',p:[150,320,600]},
+  {id:'ful_oven',m:'ful',ic:'🫓',n:'فرن عيش بلدي',d:'بقشيش أكتر 10% كل مستوى',p:[600,1600],eff:{tip:.1}},
+  {id:'ful_salad',m:'ful',ic:'🥗',n:'سلطات ومخللات',d:'بقشيش أكتر 6% كل مستوى',p:[250,600,1300],eff:{tip:.06}},
+  {id:'ful_tables',m:'ful',ic:'🪑',n:'ترابيزات زيادة',d:'زباين أكتر بتيجي 8% كل مستوى',p:[500,1300],eff:{spawn:.08}},
+  {id:'ful_fan',m:'ful',ic:'🌀',n:'مراوح سقف',d:'الزباين بتصبر أكتر 8% كل مستوى',p:[200,500,1100],eff:{pat:.08}},
   {id:'cassette',m:'bus',ic:'📻',n:'كاسيت المهرجانات',d:'الركاب بيصبروا أكتر 25%',p:[120]},
   {id:'horn',m:'bus',ic:'📢',n:'ميكروفون التباع',d:'«نادي» يرجع أسرع',p:[90]},
   {id:'fare',m:'bus',ic:'💵',n:'كراسي جلد جديدة',d:'الركاب بيدّوا بقشيش أكتر (+2 ج)',p:[220]},
   {id:'bus_new',m:'bus',ic:'🚐',n:'ميكروباص أكبر',d:'كل مستوى: كرسيين زيادة في كل عربية، وشنط وعفش على السقف (2: إضاءة جانبية)',p:[600,1500]},
   {id:'bus_shade',m:'bus',ic:'⛱️',n:'كراسي وزينة للموقف',d:'الركاب بيصبروا أكتر 12% كل مستوى، وكراسي انتظار وزينة وفوانيس',p:[150,320,600]},
+  {id:'bus_tires',m:'bus',ic:'🛞',n:'كاوتش وعَمرة للعربيات',d:'ركاب أكتر بيوصلوا 6% كل مستوى',p:[400,1000,2200],eff:{spawn:.06}},
+  {id:'bus_app',m:'bus',ic:'📱',n:'حجز بالموبايل',d:'بقشيش أكتر 8% كل مستوى',p:[700,1800],eff:{tip:.08}},
+  {id:'bus_kiosk',m:'bus',ic:'🧃',n:'كشك عصير في الموقف',d:'بقشيش أكتر 6% كل مستوى',p:[300,700,1500],eff:{tip:.06}},
+  {id:'bus_lights',m:'bus',ic:'💡',n:'كشافات للموقف بالليل',d:'الركاب بيصبروا أكتر 8% كل مستوى',p:[250,650],eff:{pat:.08}},
   {id:'mk_stall',m:'market',ic:'🧺',n:'فرشة أكبر',d:'كل مستوى: بضاعة جديدة بدري وبقشيش أكتر 15%، وأقفاص زيادة على الجنب',p:[250,550]},
-  {id:'mk_decor',m:'market',ic:'🏮',n:'زينة وفوانيس للسوق',d:'الزباين بتصبر أكتر 12% كل مستوى، والزينة بتبان في السوق',p:[150,320,600]}];
+  {id:'mk_decor',m:'market',ic:'🏮',n:'زينة وفوانيس للسوق',d:'الزباين بتصبر أكتر 12% كل مستوى، والزينة بتبان في السوق',p:[150,320,600]},
+  {id:'mk_scale',m:'market',ic:'⚖️',n:'ميزان ديجيتال',d:'بقشيش أكتر 8% كل مستوى',p:[500,1300],eff:{tip:.08}},
+  {id:'mk_tuktuk',m:'market',ic:'🛺',n:'توكتوك توصيل',d:'بقشيش أكتر 10% كل مستوى',p:[900,2400],eff:{tip:.1}},
+  {id:'mk_fridge',m:'market',ic:'🧊',n:'تلاجة سمك وجبنة',d:'الزباين بتصبر أكتر 8% كل مستوى',p:[300,800,1700],eff:{pat:.08}},
+  {id:'mk_mic',m:'market',ic:'📢',n:'ميكروفون للبياع',d:'زباين أكتر بتيجي 8% كل مستوى',p:[350,900,2000],eff:{spawn:.08}}];
 const SHOP_M={cafe:'☕ قهوة عبدالفتاح',ful:'🥣 مطعم شهد',bus:'🚐 موقف القنايات',market:'🧺 سوق الإتنين'};
 const upLv=id=>id==='helpers'?(save.helpers||0):save.up[id]===true?1:(save.up[id]|0);
 const PAT_UP={cafe:'cafe_decor',ful:'ful_decor',bus:'bus_shade',market:'mk_decor'};
-const upPat=m=>1+.12*upLv(PAT_UP[m]||'');
-const upTip=m=>m==='cafe'?(1+.15*upLv('cafe_tv'))*(1+.2*upLv('cafe_reno')):m==='market'?1+.15*upLv('mk_stall'):1;
+const upEff=(m,k)=>SHOP.filter(it=>it.m===m&&it.eff&&it.eff[k]).reduce((a,it)=>a+it.eff[k]*upLv(it.id),0);
+const upPat=m=>1+.12*upLv(PAT_UP[m]||'')+upEff(m,'pat');
+const upTip=m=>(m==='cafe'?(1+.15*upLv('cafe_tv'))*(1+.2*upLv('cafe_reno')):m==='market'?1+.15*upLv('mk_stall'):1)*(1+upEff(m,'tip'));
 const CAFE_EXTRA=[[2.55,4.2,-Math.PI/2],[-2.55,4.0,Math.PI/2]];
 function cafeLayout(){if(!window.S3)return;const L=S3.LAYOUT.cafe;L.spots.length=6;L.face.length=6;for(let k=0;k<upLv('cafe_exp');k++){L.spots.push(CAFE_EXTRA[k].slice(0,2));L.face.push(CAFE_EXTRA[k][2])}}
 function shop(after,only){modal(`<button class="roundbtn close" id="shX" data-ic="close"></button><h2>🛠 طوّر المكان</h2><p style="font-size:calc(var(--u)*3.3)">اصرف العملات اللي كسبتها من أي لعبة على توسعة وتطوير الأركان. التطوير بيفضل معاك.</p><p>معاك <b><i class="cn"></i> ${save.coins}</b></p>
@@ -9408,7 +9430,7 @@ function startLevel(mode,lvl){
   try{startAmbient(mode)}catch(e){}
   musicSet(mode);
   if(mode==='cafe'){G.spawnT=99;setTimeout(()=>{if(G&&G.mode==='cafe'){for(let k=0;k<G.spots.length;k++)cafeSpawn();G.spawnT=2.5}},300)}
-  updHud();show('game');banner(D.icon+' '+D.titles[lvl],'الهدف: '+G.goal[0]+' ج · المهمة: '+misText(mode,G.mis),2.4);if(mode==='cafe')cafeIntro();
+  updHud();show('game');banner(D.icon+' '+D.titles[lvl],'الهدف: '+G.goal[0]+' ج · المهمة: '+misText(mode,G.mis),2.4);if(mode==='cafe')cafeIntro();else storyIntro();
   if(mode==='bus')setTimeout(()=>{if(G&&G.mode==='bus')sfx.honk()},300)}
 let bannerT;function banner(t,s,d){$('bnT').textContent=t;$('bnS').textContent=s||'';$('banner').classList.add('on');clearTimeout(bannerT);bannerT=setTimeout(()=>$('banner').classList.remove('on'),(d||1.5)*1000)}
 function updHud(){if(!G)return;const left=Math.max(0,Math.ceil(G.dur-Math.max(0,G.t)));$('hudTimer').textContent=Math.floor(left/60)+':'+String(left%60).padStart(2,'0');$('hudTimer').classList.toggle('low',left<=10&&G.t>0);
@@ -9486,7 +9508,7 @@ function updBus(dt){G.buses.forEach(b=>{if(b.state==='off')return;if(b.doorOpen>
   else if(b.state==='away'){b.timer-=dt;if(b.timer<=0){b.state='arrive';b.k=0}}
   else if(b.state==='arrive'){b.k+=dt/2.6;b.wheel+=dt*9;if(b.k>=1){b.k=0;b.state='park';sfx.door()}}});
   if(G.callCd>0)G.callCd-=dt;
-  G.spawnT-=dt;if(G.spawnT<=0){busSpawn();G.spawnT=G.D.spawn[G.lvl]*(G.rush?.65:1)*rnd(.75,1.25)}}
+  G.spawnT-=dt;if(G.spawnT<=0){busSpawn();G.spawnT=G.D.spawn[G.lvl]*(1-Math.min(.5,upEff(G.mode,'spawn')))*(G.rush?.65:1)*rnd(.75,1.25)}}
 function drawBus(c,b,t){const x=b.x,y=b.y;c.save();if(b.state!=='park')c.translate(0,Math.sin(t*30)*1.2);else c.translate(0,Math.sin(t*14)*.6);
   // shadow
   c.fillStyle='rgba(0,0,0,.25)';c.beginPath();c.ellipse(x+175,y+4,190,14,0,0,7);c.fill();
@@ -9590,7 +9612,7 @@ function updFul(dt){G.slots.forEach((s,i)=>{if(s.st!=='cook')return;s.t+=dt;cons
     if(Math.random()<dt*5)G.parts.push({k:'oil',x:sp.x+rnd(-14,14),y:sp.y+rnd(-5,5),vx:0,vy:-12,life:0,max:.35,r:rnd(1.5,3)})});
   if(Math.random()<dt*7)G.parts.push({k:'steam',x:POT.x+rnd(-20,20),y:POT.y-80,vx:rnd(-6,6),vy:rnd(-40,-25),life:0,max:2,r:rnd(8,12)});
   if(G.scoopT>0)G.scoopT-=dt;
-  G.spawnT-=dt;if(G.spawnT<=0){fulSpawn();G.spawnT=G.D.spawn[G.lvl]*(G.rush?.65:1)*rnd(.75,1.25)}}
+  G.spawnT-=dt;if(G.spawnT<=0){fulSpawn();G.spawnT=G.D.spawn[G.lvl]*(1-Math.min(.5,upEff(G.mode,'spawn')))*(G.rush?.65:1)*rnd(.75,1.25)}}
 function drawFulScene(c,t){c.drawImage(fulBg,0,0,W,H);
   c.fillStyle='#cdb48c';c.fillRect(0,560,W,400);
   // customers behind counter
@@ -9684,7 +9706,7 @@ function helperOverlay(c){const x=14,y=902,w=122,h=44;const on=G.boyStop>0,fast=
   if(G.helpers&&G.t<10)txt(c,'👥 معاك '+G.helpers+' مساعد',75,885,14,'#fff',900,'center',true)}
 function updCafe(dt){updHelpers(dt);updStop(dt);for(const k in G.st){const st=G.st[k];if(!st.busy)continue;st.t+=dt*(G.boyFast>0?2:1);if(st.t>=st.prep){st.busy=false;G.tray[k]++;k==='tea'?recSting('sfx_tea_glass_spoon'):k==='shisha'?recSting('sfx_shisha_bubbles'):sfx.clink();const sp=G.scr&&G.scr.st&&G.scr.st[k];if(sp)G.flyers.push({kind:k,x0:sp.x,y0:sp.y,x:sp.x,y:sp.y,tx:420+(cafeTrayCount()-3.5)*20,ty:918,t:0,food:true,cafe:true})}}
   if(G.spots.filter(s=>!s.who).length>=2)G.spawnT=Math.min(G.spawnT,1.5);
-  G.spawnT-=dt;if(G.spawnT<=0){cafeSpawn();G.spawnT=G.D.spawn[G.lvl]*(G.rush?.65:1)*(1-.1*upLv('cafe_reno'))*rnd(.75,1.25)}}
+  G.spawnT-=dt;if(G.spawnT<=0){cafeSpawn();G.spawnT=G.D.spawn[G.lvl]*(1-Math.min(.5,upEff(G.mode,'spawn')))*(G.rush?.65:1)*(1-.1*upLv('cafe_reno'))*rnd(.75,1.25)}}
 function cafeServe(p){const o=p.order,T=G.tray;const at=p.scr||{hx:p.x,hy:p.y};if(T.tea>=o.tea&&T.coffee>=o.coffee&&T.shisha>=o.shisha){T.tea-=o.tea;T.coffee-=o.coffee;T.shisha-=o.shisha;if(p.onServe){const f=p.onServe;p.onServe=null;setTimeout(()=>f(p),400)}
     const base=o.tea*4+o.coffee*6+o.shisha*12;G.it.tea=(G.it.tea||0)+o.tea;G.it.coffee=(G.it.coffee||0)+o.coffee;G.it.shisha=(G.it.shisha||0)+o.shisha;const tip=Math.round(p.mood*(2+base*.25));G.combo++;G.served++;const mult=(G.rush?1.4:1)*(1+Math.min(G.combo,10)*.05);
     earn(Math.round((base+tip)*mult),at.hx,at.hy-10);floatT(at.hx,at.hy-50,pick(['تسلم إيدك يا ريس!','شاي ولا أحلى!','قهوة مظبوطة 👌','الله عليك يا معلم']),'#b9ffb0',22);if(G.combo>=3)floatT(at.hx,at.hy-90,'كومبو ×'+G.combo,'#7fffd4',24);
@@ -9849,7 +9871,7 @@ function updDog(dt){if(G.dogT==null)return;G.dogT+=dt;const T=G.dogT;
   if(T>15.6){G.dogT=null;try{S3.removeDogScene&&S3.removeDogScene()}catch(e){}}}
 function dogOverlay(c){if(G.dogT==null||!G.dogScr)return;let ln=null;DOG_LINES.forEach(l=>{if(G.dogT>=l[0])ln=l});if(!ln)return;const sp=ln[1]==='d'?G.dogScr.dog:G.dogScr.tz;
   const x=clamp(sp.x,120,W-120),y=clamp(sp.y-10,90,H-140);c.font="900 17px 'Cairo','Segoe UI',Tahoma,sans-serif";const w=Math.min(320,c.measureText(ln[2]).width+30);c.save();c.fillStyle=ln[1]==='d'?'#fff6d8':'#fff';c.strokeStyle=ln[1]==='d'?'#c8955a':'#8e44ad';c.lineWidth=2.5;rr(c,x-w/2,y-34,w,34,14);c.fill();c.stroke();c.restore();txt(c,ln[2],x,y-17,17,'#3a1a08',900)}
-function updMarket(dt){if(!G.dogDone&&G.t>G.dur*.28)dogStart();updDog(dt);G.spawnT-=dt;if(G.spawnT<=0){marketSpawn();G.spawnT=G.D.spawn[G.lvl]*(G.rush?.65:1)*rnd(.75,1.25)}}
+function updMarket(dt){if(!G.dogDone&&G.t>G.dur*.28)dogStart();updDog(dt);G.spawnT-=dt;if(G.spawnT<=0){marketSpawn();G.spawnT=G.D.spawn[G.lvl]*(1-Math.min(.5,upEff(G.mode,'spawn')))*(G.rush?.65:1)*rnd(.75,1.25)}}
 function marketOverlay(c,t){dogOverlay(c);const S=G.scr,gs=mkGoods();
   if(S&&S.crates)S.crates.forEach((cr,i)=>{const g=GOODS[i],on=gs.includes(g),q=cr.lbl,x=clamp(q.x,34,W-34);c.fillStyle='rgba(20,24,56,.82)';rr(c,x-32,q.y-14,64,28,14);c.fill();txt(c,on?g.n:'🔒',x,q.y,on?14:15,on?'#ffe9a8':'#aaa',900)});
   G.people.filter(p=>p.state==='wait'&&p.scr).forEach(p=>{const items=[];GOODS.forEach(g=>{for(let k=0;k<(p.order[g.k]||0);k++)items.push(g.ic)});
@@ -9936,8 +9958,13 @@ function vipClip(id,secs){return songUrl(id).then(u=>{if(!u||!G)return false;if(
 function vipStop(){if(VIPA.el)VIPA.el.pause()}
 function duckAll(level,secs){duckSongs(level,secs);if(REC.cur&&ac){const g=REC.cur.g.gain,t0=ac.currentTime,v=g.value;g.cancelScheduledValues(t0);g.setTargetAtTime(v*level,t0,.08);g.setTargetAtTime(v,t0+secs,.4)}}
 const CAFE_STORY_TXT=['أول يوم ليك صبي في قهوة عبدالفتاح. المعلم بيقولك: الزبون اللي يستنى كتير بيمشي، خلّي بالك.','العصر في القنايات، والموظفين راجعين من الزقازيق وعايزين شاي يفوّقهم.','ماتش الأهلي الليلة! الحارة كلها جاية تتفرج، وميدو وصحابه حاجزين من بدري.','ليلة الخميس، والشباب قاعدين للطاولة والدومنه لحد الفجر.','السهرة زحمة، والماتش التاني شغال على التلفزيون.','معلمين السوق قاعدين يتفقوا على أسعار سوق الإتنين. طلباتهم تقيلة وبقشيشهم حلو.','ماتش الزمالك! الأهلاوية والزملكاوية في قهوة واحدة… ربنا يستر.','بعد الفطار، والقهوة مليانة لحد السحور، والشيشة شغالة.','فرح ابن عم سعيد في الحارة، والمعازيم نازلين القهوة قبل الزفّة.','المعلم عبدالفتاح مسافر وسايبلك القهوة. ورّيه إنك قدها.'];
+function storyIntro(){const st=(STORY_TXT[G.mode]||[])[G.lvl];if(!st)return;G.paused=true;const D=G.D,i=G.lvl;
+  modal(`<h2>${D.icon} المرحلة ${i+1}</h2><p style="font-weight:900;font-size:calc(var(--u)*4.8);margin:.1em 0">${D.titles[i]}</p><p style="font-size:calc(var(--u)*3.7)">📖 ${st}</p>
+<div class="row" style="gap:calc(var(--u)*2.4);font-size:calc(var(--u)*3.4);font-weight:800"><span>⭐ ${G.goal[0]} ج</span><span>⭐⭐ ${G.goal[1]} ج</span><span>⭐⭐⭐ ${G.goal[2]} ج</span></div>
+<p style="font-size:calc(var(--u)*3.3)">المهمة: ${misText(G.mode,G.mis)}</p><button class="btn brown small" id="sUp">🛠 طوّر ${D.name}</button><div class="col"><button class="btn" id="sGo">يلا نشتغل ▶</button></div>`,m=>{
+    m.querySelector('#sGo').onclick=()=>{sfx.tap();closeModal();G.paused=false};m.querySelector('#sUp').onclick=()=>{sfx.tap();shop(()=>{if(G&&G.t<1)startLevel(G.mode,G.lvl);else storyIntro()},G.mode)}})}
 function cafeIntro(){G.paused=true;const D=G.D,i=G.lvl;const inv=G.perf?PERFORMERS.find(x=>x.id===G.perf):null;
-  modal(`<h2>المستوى ${i+1}</h2><p style="font-weight:900;font-size:calc(var(--u)*4.8);margin:.1em 0">${D.titles[i]}</p><p style="font-size:calc(var(--u)*3.6)">${CAFE_STORY_TXT[i]||''}</p>
+  modal(`<h2>المستوى ${i+1}</h2><p style="font-weight:900;font-size:calc(var(--u)*4.8);margin:.1em 0">${D.titles[i]}</p><p style="font-size:calc(var(--u)*3.6)">${CAFE_STORY_TXT[i]||STORY_TXT.cafe[i-10]||''}</p>
 <div class="row" style="gap:calc(var(--u)*2.4);font-size:calc(var(--u)*3.4);font-weight:800"><span>⭐ ${G.goal[0]} ج</span><span>⭐⭐ ${G.goal[1]} ج</span><span>⭐⭐⭐ ${G.goal[2]} ج</span></div>
 <p style="font-size:calc(var(--u)*3.3)">المهمة: ${misText('cafe',G.mis)}</p>${inv?`<p style="font-size:calc(var(--u)*3.6)">🎉 ${G.perfFree?'ضيف الليلة':'عازم'}: <b>${inv.n}</b>، جاي في نص الوردية</p>${G.perfFree?`<button class="btn brown small" id="iInv">🎤 اختار ضيف تاني</button>`:''}`:`<button class="btn brown small" id="iInv">🎤 اعزم حد مشهور (اختياري)</button>`}
 <button class="btn small brown" id="iUp">🛠 طوّر القهوة</button>
