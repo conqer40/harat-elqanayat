@@ -444,7 +444,7 @@ function makeChar(L) {
   inner.traverse(o => { if (o.isMesh || o.isSkinnedMesh) { o.castShadow = true; o.frustumCulled = false; const mats = Array.isArray(o.material) ? o.material : [o.material]; const nm = mats.map(m => { const c = m.clone(); const k = Object.keys(col).find(k => (m.name || '').startsWith(k)); if (k) c.color.set(col[k]); if (k === 'Shirt' && L.floral) { c.map = floralTex(); c.color.set('#ffffff'); } if (k === 'Hair' && L.bald) c.color.set(L.skin); c.roughness = .85; c.metalness = 0; return c; }); o.material = Array.isArray(o.material) ? nm : nm[0]; } });
   const mixer = new THREE.AnimationMixer(inner); const acts = {};
   md.clips.forEach(cl => { acts[cl.name] = mixer.clipAction(cl); });
-  const B = {}; inner.traverse(o => { if (o.isBone) B[o.name] = o; }); const head = B.Head, hips = B.Hips;
+  const B = {}; inner.traverse(o => { if (o.isBone) B[o.name] = o; }); const head = B.Head, hips = B.Hips; const bn = n => B[n] || B[n.replace('.', '')] || B[n.replace('.', '_')];
   g.updateMatrixWorld(true);
   const acc = [];
   const attach = (bone, obj) => { if (!bone) return; g.add(obj); g.updateMatrixWorld(true); const gi = g.matrixWorld.clone().invert(); const bp = bone.getWorldPosition(new THREE.Vector3()).applyMatrix4(gi); const bq = bone.getWorldQuaternion(new THREE.Quaternion()); const off = obj.position.clone().sub(bp); acc.push({ bone, obj, off, q0inv: bq.clone().invert(), r0: obj.quaternion.clone() }); };
@@ -460,6 +460,8 @@ function makeChar(L) {
     attach(head, hj);
     if (name === 'woman') { const sk = new THREE.Group(); sk.position.set(0, .5, 0); mesh(new THREE.CylinderGeometry(.17, .3, .9, 18, 1, true), M(shade(L.shirt, -.1), { side: THREE.DoubleSide }), 0, 0, 0, sk); attach(hips, sk); }
   }
+  if (L.apron) { const ap = new THREE.Group(); ap.position.set(0, .6, 0); const am = M(L.apron, { side: THREE.DoubleSide, roughness: .9 }); mesh(new THREE.CylinderGeometry(.19, .22, .5, 16, 1, true, -1.15, 2.3), am, 0, 0, 0, ap); mesh(new THREE.TorusGeometry(.2, .012, 6, 24), M('#f4f1ea'), 0, .25, 0, ap).rotation.x = Math.PI / 2; attach(hips, ap);
+    const bib = new THREE.Group(); bib.position.set(0, 1.0, .13); mesh(new THREE.BoxGeometry(.22, .28, .015), am, 0, 0, 0, bib); [-1, 1].forEach(sd => { const st = mesh(new THREE.BoxGeometry(.025, .3, .012), am, sd * .1, .25, -.05, bib); st.rotation.x = -.35; }); attach(bn('Torso') || hips, bib); }
   if (L.gal) { const rb = new THREE.Group(); rb.position.set(0, .6, 0); mesh(new THREE.CylinderGeometry(.2, .31, 1.1, 18, 1, true), M(L.galc, { side: THREE.DoubleSide }), 0, 0, 0, rb); attach(hips, rb); }
   if (L.hair === 'imma') { const im = new THREE.Group(); im.position.set(0, headY + .07, 0); mesh(new THREE.TorusGeometry(.1, .045, 8, 18), M('#f4f1ea'), 0, 0, 0, im).rotation.x = Math.PI / 2; mesh(new THREE.SphereGeometry(.1, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), M('#f4f1ea'), 0, .01, 0, im); attach(head, im); }
   if (L.hair === 'cap') { const cp = new THREE.Group(); cp.position.set(0, headY + .06, 0); mesh(new THREE.SphereGeometry(.122, 14, 8, 0, Math.PI * 2, 0, Math.PI / 2), M(L.cap || '#c0392b'), 0, 0, 0, cp); mesh(new THREE.CylinderGeometry(.09, .09, .015, 14, 1, false, -Math.PI / 2, Math.PI), M(L.cap || '#c0392b'), 0, 0, .1, cp); attach(head, cp); }
@@ -471,7 +473,6 @@ function makeChar(L) {
   const s = (cur === 'cafe' ? 1.08 : 1) * (L.kid ? .66 : (.95 + ((L.skin.charCodeAt(2) + L.shirt.charCodeAt(3)) % 10) / 100));
   g.scale.setScalar(s);
   g.userData = { mixer, acts, cur: null, acc, s };
-  const bn = n => B[n] || B[n.replace('.', '')] || B[n.replace('.', '_')];
   if (L.tray && bn('UpperArm.R') && bn('LowerArm.R') && bn('Palm.R')) { const tr = new THREE.Group(); mesh(new THREE.CylinderGeometry(.2, .2, .018, 20), M('#cfcfcf', { metalness: .75, roughness: .28 }), 0, 0, 0, tr); mesh(new THREE.TorusGeometry(.2, .012, 6, 24), M('#bdbdbd', { metalness: .8, roughness: .25 }), 0, .01, 0, tr).rotation.x = Math.PI / 2; [[-.07, .03], [.06, -.05]].forEach(([x, z]) => mesh(new THREE.CylinderGeometry(.035, .03, .1, 10), M('#b5401a', { transparent: true, opacity: .85, roughness: .15 }), x, .06, z, tr)); g.add(tr); g.userData.tray = { tr, up: bn('UpperArm.R'), lo: bn('LowerArm.R'), palm: bn('Palm.R') }; }
   play(g, 'Idle', 0);
   return g;
@@ -805,7 +806,7 @@ function buildCafe2(G) {
   scene.add(ct); w.st = { tea: sm, coffee: cs, shisha: sr }; obsR(-4.3, 5.0, .05, 6.1);
   const shelf = mesh(new THREE.BoxGeometry(3.0, 1.6, .3), M('#4a2e1a'), -2.7, .8, 6.9, scene); obsR(-4.3, 6.7, -1.1, 7.2);
   for (let r = 0; r < 2; r++) for (let k = 0; k < 9; k++) mesh(new THREE.CylinderGeometry(.06, .06, .18, 8), M(['#c8783a', '#ffffff', '#c8d96f'][(k + r) % 3], { metalness: (k + r) % 3 ? 0 : .7, roughness: .3 }), -3.9 + k * .32, 1.0 + r * .45, 6.75, scene);
-  const boy = makeChar({ female: false, kid: false, skin: '#e0ac69', shirt: '#f4f4f4', pants: '#2d3047', hair: 'short', hcol: '#1b1b1b', tray: true }); boy.position.set(-.6, 0, 5.0); boy.rotation.y = Math.PI; scene.add(boy); w.boy = { c: boy, home: [-.6, 5.0], q: [], path: null, wait: 0 };
+  const boy = makeChar({ female: false, kid: false, skin: '#e0ac69', shirt: '#f4f4f4', pants: '#2d3047', hair: 'short', hcol: '#1b1b1b', tray: true, apron: '#6b3a17' }); boy.position.set(-.6, 0, 5.0); boy.rotation.y = Math.PI; scene.add(boy); w.boy = { c: boy, home: [-.6, 5.0], q: [], path: null, wait: 0 };
   const m = makeChar({ female: false, skin: '#a86b3c', shirt: '#ffffff', pants: '#333', hair: 'taqiya', hcol: '#111', gal: true, galc: '#e8e2d4' }); m.position.set(-2.4, 0, 6.3); m.rotation.y = Math.PI; scene.add(m); w.npcs.push(m); obsC(-2.4, 6.3, .3);
   // snow-free winter touch: a small radio + calendar like the reference's details
   w.radio = mesh(new THREE.BoxGeometry(.7, .42, .26), M('#6b1f12'), 3.4, 1.55, Z0 + .15, scene); mesh(new THREE.CircleGeometry(.13, 16), M('#c8a24a', { metalness: .6 }), 3.25, 1.55, Z0 + .29, scene);
@@ -927,7 +928,7 @@ export function frame(G, t, dt) {
     };
     if (world.boy) { stepW(world.boy, G.boyQ, true); const b = world.boy.c; G.boyScr = project(b.position.x, 2.2, b.position.z); }
     const nh = G.helpers || 0; world.helpers = world.helpers || [];
-    while (world.helpers.length < nh) { const k = world.helpers.length; const hc = makeChar({ female: false, kid: false, skin: ['#c68642', '#f3c99a', '#a86b3c'][k % 3], shirt: ['#2e86ab', '#e94f37', '#3f7d20'][k % 3], pants: '#2d3047', hair: ['cap', 'short', 'cap'][k % 3], cap: '#f39c12', hcol: '#1b1b1b', tray: true }); const hm = [1.3 + k * .7, 6.6]; hc.position.set(hm[0], 0, hm[1]); hc.rotation.y = Math.PI; scene.add(hc); world.helpers.push({ c: hc, home: hm, q: [], path: null, wait: 0 }); }
+    while (world.helpers.length < nh) { const k = world.helpers.length; const hc = makeChar({ female: false, kid: false, skin: ['#c68642', '#f3c99a', '#a86b3c'][k % 3], shirt: ['#f4f1ea', '#e9e2d0', '#f4f1ea'][k % 3], pants: '#2a2a2a', hair: 'short', hcol: ['#1b1b1b', '#3b2416', '#1b1b1b'][k % 3], tray: true, apron: ['#6b3a17', '#5a2e12', '#7a4520'][k % 3] }); const hm = [1.3 + k * .7, 6.6]; hc.position.set(hm[0], 0, hm[1]); hc.rotation.y = Math.PI; scene.add(hc); world.helpers.push({ c: hc, home: hm, q: [], path: null, wait: 0 }); }
     world.helpers.forEach((h, k) => { stepW(h, G.helperQ && G.helperQ[k], false); });
     G.scr = { st: {} };
     const pj = o => { const p = o.getWorldPosition(new THREE.Vector3()); return project(p.x, p.y, p.z); };
