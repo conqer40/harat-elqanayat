@@ -11122,7 +11122,7 @@ function vipStart(f){G.party=20;G.vip=f;G.vipT=0;G.tipX=1.5;banner(f.ic+' '+f.n+
   try{S3.addPerformer&&S3.addPerformer(f.look,f.id)}catch(e){}crowdRoar(f.noDance?.6:1.2);try{navigator.vibrate&&navigator.vibrate([40,40,40])}catch(e){}
   vipClip(f.clip,20).then(ok=>{if(!ok&&!f.noDance&&save.set.music&&!save.set.mySong)songFor('party')});
   if(!f.noDance){G.people.forEach(p=>{if(!p.npc&&p.state!=='leave')p.dance=true});for(let k=0;k<2;k++)setTimeout(()=>{if(G&&G.party>0){const p=cafeSpawn();if(p)setTimeout(()=>{if(G&&G.party>0)p.dance=true},2000)}},2200+k*900)}}
-function vipOverlay(c){const f=G.vip;if(!f||!(G.party>0)||!G.perfScr)return;G.vipT+=1/60;const el=20-G.party;let ln=null;f.lines.forEach(l=>{if(el>=l[0])ln=l});if(!ln)return;
+function vipOverlay(c){const f=G.vip;if(!f||!(G.party>0)||!G.perfScr)return;G.vipT+=1/60;const el=(20-G.party)%10;let ln=null;f.lines.forEach(l=>{if(el>=l[0])ln=l});if(!ln)return;
   const sp=G.perfScr;let x=sp.x,y=sp.y-8;if(ln[1]==='c'){x=sp.x+(f.noDance?-70:60);y=sp.y-60}x=clamp(x,110,W-110);y=clamp(y,90,H-140);
   c.font="900 17px 'Cairo','Segoe UI',Tahoma,sans-serif";const w=Math.min(300,c.measureText(ln[2]).width+30);c.save();c.fillStyle=ln[1]==='p'?'#fff6d8':'#ffffff';c.strokeStyle=ln[1]==='p'?'#e8892a':'#555';c.lineWidth=2.5;rr(c,x-w/2,y-34,w,34,14);c.fill();c.stroke();c.restore();txt(c,ln[2],x,y-17,17,'#3a1a08',900)}
 function partyEnd(){vipStop();G.vip=null;G.party=0;G.people.forEach(p=>p.dance=false);try{S3.removePerformer&&S3.removePerformer()}catch(e){}if(SONG.corner==='party'&&!G.over){songFor('cafe');if(SONG.g&&ac)SONG.g.gain.setTargetAtTime(SONG_VOL,ac.currentTime,.4)}toast('الفنان مشي… والبقشيش لسه زيادة 😉')}
