@@ -8007,7 +8007,7 @@ function startLevel(mode,lvl){
     G.buses=BUS_LINES.map((ln,i)=>({line:i,state:i<G.lines?'arrive':'off',k:.55+i*.08,load:0,cap:D.cap[lvl],seats:[],doorOpen:0,wheel:0,timer:0}))}
   else if(mode==='cafe'){cafeLayout();G.spots=LY.cafe.spots.map(([X,Z],i)=>({x:LY.toX(X),y:LY.toY(Z),who:null,seated:true,face:LY.cafe.face[i]}));
     G.tray={tea:0,coffee:0,shisha:0};G.goalAt=(CAFE_MATCH.includes(lvl)||Math.random()<.35)?D.dur[lvl]*rnd(.38,.55):-1;G.story=(CAFE_STORY[lvl]||[]).map(x=>Object.assign({},x));{const f=1-.15*upLv('cafe_stove');G.st={tea:{t:0,busy:false,prep:1.6*f},coffee:{t:0,busy:false,prep:2.4*f},shisha:{t:0,busy:false,prep:3.4*f}}};G.helpers=save.helpers||0;G.helperQ=[];G.hT=[];
-    if(lvl>=1){G.perf=VIPS[(lvl-1)%VIPS.length].id;G.perfAt=D.dur[lvl]*rnd(.3,.42);G.perfFree=true}}
+    if(lvl>=1){G.perf=(VIPS.find(v=>v.id===startLevel.pick)||VIPS[(lvl-1)%VIPS.length]).id;G.perfAt=D.dur[lvl]*rnd(.3,.42);G.perfFree=true}startLevel.pick=null;}
   else if(mode==='market'){G.spots=LY.market.spots.map(([X,Z])=>({x:LY.toX(X),y:LY.toY(Z),who:null,seated:false,face:0}));G.tray={};GOODS.forEach(g=>G.tray[g.k]=0)}
   else{G.spots=LY.ful.spots.map(([X,Z],i)=>({x:LY.toX(X),y:LY.toY(Z),who:null,seated:LY.ful.seated[i],face:LY.ful.face[i]}));
     G.slots=Array.from({length:save.up.slots?6:4},()=>({st:'empty',t:0}));
@@ -8552,12 +8552,12 @@ function cafeIntro(){G.paused=true;const D=G.D,i=G.lvl;const inv=G.perf?PERFORME
 <button class="btn small brown" id="iUp">🛠 طوّر القهوة</button>
 ${(save.helpers||0)<3?`<button class="btn small orange" id="iHire">👥 وظّف مساعد (${HELPER_COST[save.helpers||0]} ج) · معاك ${save.helpers||0}</button>`:`<p style="font-size:calc(var(--u)*3.3)">👥 معاك 3 مساعدين</p>`}
 <div class="col"><button class="btn" id="iGo">يلا نشتغل ▶</button></div><p style="font-size:calc(var(--u)*3.2)">محفظتك <i class="cn"></i> ${save.coins}</p>`,m=>{
-    m.querySelector('#iGo').onclick=()=>{sfx.tap();closeModal();G.paused=false};m.querySelector('#iUp').onclick=()=>{sfx.tap();shop(()=>{if(G&&G.mode==='cafe'&&G.t<1){startLevel('cafe',G.lvl)}else cafeIntro()},'cafe')};const hb=m.querySelector('#iHire');if(hb)hb.onclick=()=>{sfx.tap();hireHelper(cafeIntro)};const b=m.querySelector('#iInv');if(b)b.onclick=()=>{sfx.tap();invitePick()}})}
+    m.querySelector('#iGo').onclick=()=>{sfx.tap();closeModal();G.paused=false};m.querySelector('#iUp').onclick=()=>{sfx.tap();shop(()=>{if(G&&G.mode==='cafe'&&G.t<1){if(G.perfFree)startLevel.pick=G.perf;startLevel('cafe',G.lvl)}else cafeIntro()},'cafe')};const hb=m.querySelector('#iHire');if(hb)hb.onclick=()=>{sfx.tap();hireHelper(cafeIntro)};const b=m.querySelector('#iInv');if(b)b.onclick=()=>{sfx.tap();invitePick()}})}
 function invitePick(){modal(`<h2>اعزم حد مشهور</h2><p style="font-size:calc(var(--u)*3.4)">هييجي في نص الوردية، والزباين هيزوّدوا البقشيش لحد آخرها.</p>
-${PERFORMERS.map(f=>`<div class="shopitem"><div class="ic">${f.ic}</div><div class="tx"><b>${f.n}</b><span>${f.d}</span></div><button class="btn small orange" data-f="${f.id}" ${save.coins<f.p?'style="opacity:.45"':''}>${f.p} ج</button></div>`).join('')}
+${PERFORMERS.map(f=>`<div class="shopitem"><div class="ic">${f.ic}</div><div class="tx"><b>${f.n}</b><span>${f.d}</span></div>${f.vip&&G.perfFree?`<button class="btn small orange" data-f="${f.id}">${G.perf===f.id?'✔ جاي':'ببلاش'}</button>`:`<button class="btn small orange" data-f="${f.id}" ${save.coins<f.p?'style="opacity:.45"':''}>${f.p} ج</button>`}</div>`).join('')}
 <p style="font-size:calc(var(--u)*3.2)">معاك <i class="cn"></i> ${save.coins}</p><button class="btn brown" id="iBack">رجوع</button>`,m=>{
     m.querySelector('#iBack').onclick=()=>{sfx.tap();cafeIntro()};
-    m.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const f=PERFORMERS.find(x=>x.id===b.dataset.f);if(save.coins<f.p){sfx.lock();toast('محتاج '+f.p+' ج في محفظتك');return}save.coins-=f.p;persist();G.perf=f.id;G.perfFree=false;G.perfAt=G.dur*rnd(.35,.5);sfx.good();toast('✔ '+f.n+' جاي في نص الوردية');cafeIntro()})})}
+    m.querySelectorAll('[data-f]').forEach(b=>b.onclick=()=>{const f=PERFORMERS.find(x=>x.id===b.dataset.f);const free=f.vip&&G.perfFree;if(!free){if(save.coins<f.p){sfx.lock();toast('محتاج '+f.p+' ج في محفظتك');return}save.coins-=f.p;persist();G.perfFree=false}G.perf=f.id;G.perfPick=f.id;G.perfAt=G.dur*rnd(.35,.5);sfx.good();toast('✔ '+f.n+' جاي في نص الوردية');cafeIntro()})})}
 function partyStart(){const f=PERFORMERS.find(x=>x.id===G.perf);G.perfDone=true;if(!f)return;if(f.vip)return vipStart(f);G.party=15;G.tipX=1.5;banner(f.ic+' '+f.n+' وصل!','القهوة كلها بترقص 🎉 والبقشيش زاد لحد آخر الوردية',2.4);
   try{S3.addPerformer&&S3.addPerformer(f.look,f.id)}catch(e){}crowdRoar(1.2);try{navigator.vibrate&&navigator.vibrate([40,40,40])}catch(e){}
   if(save.set.music&&!save.set.mySong){songFor('party');if(SONG.g&&ac){SONG.g.gain.cancelScheduledValues(ac.currentTime);SONG.g.gain.setTargetAtTime(SONG_VOL*1.8,ac.currentTime,.3)}}
