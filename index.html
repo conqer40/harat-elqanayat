@@ -192,7 +192,7 @@ canvas.fx{pointer-events:none}
       <div class="ptitle" id="lvTitle">الموقف</div>
       <div class="sub" id="lvSub" style="margin-top:calc(var(--u)*5)"></div>
       <div class="lvgrid" id="lvGrid"></div>
-      <div style="text-align:center"><button class="btn brown small" id="lvBack">الخريطة</button></div>
+      <div style="text-align:center;display:flex;gap:.6em;justify-content:center"><button class="btn orange small" id="lvUp">🛠 طوّر المكان</button><button class="btn brown small" id="lvBack">الخريطة</button></div>
     </div>
   </section>
 
@@ -858,7 +858,24 @@ export function init(canvas) {
   return true;
 }
 export function resize(w, h, dpr) { if (!R) return; R.setPixelRatio(Math.min(dpr, QDPR[qLevel])); R.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); }
-export function setMode(mode, G) { clearScene(); scene.environment = ENV; scene.environmentIntensity = .55; cur = mode; world = mode === 'bus' ? buildBus(G) : mode === 'cafe' ? buildCafe2(G) : mode === 'market' ? buildMarket(G) : buildFul(G); buildNav(); try { R.compile(scene, cam); } catch (e) { } }
+/* visible upgrades bought in «طوّر المكان» */
+function upDecor(w, lv, x0, x1, zs, y) { if (!lv) return; zs.slice(0, Math.min(lv + 1, zs.length)).forEach(z => { const b = bunting(x0, x1, y, z, z, 14); scene.add(b); w.bunt.push(b); }); if (lv >= 2) { const cols = ['#ffcf4a', '#ff7b3a', '#5fd1c0', '#ff5d7a']; zs.forEach((z, k) => [x0, x1].forEach((x, j) => { const ln = lantern(cols[(k + j) % 4]); ln.position.set(x, y, z); scene.add(ln); w.lan.push(ln); })); } }
+function neonSign(text, x, y, z, col) { const t = textTex(text, '#140a24', col, 768, 150, 96); const m = new THREE.MeshStandardMaterial({ map: t, emissive: col, emissiveIntensity: .9, emissiveMap: t }); mesh(new THREE.BoxGeometry(3.4, .66, .08), m, x, y, z, scene); mesh(new THREE.BoxGeometry(3.55, .8, .05), M('#2a1a3a'), x, y, z - .05, scene); }
+function applyUpgrades(mode, G, w) { const U = G.up || {};
+  if (mode === 'cafe') { const r = U.cafe_reno || 0;
+    if (r >= 1) { const fl = mesh(new THREE.PlaneGeometry(8.6, 15.8), new THREE.MeshStandardMaterial({ map: tileTex('#efe6d6', '#b8a888', 48, [3, 5.5], 'check'), roughness: .25, metalness: .05 }), 0, .012, -.3); fl.rotation.x = -Math.PI / 2; fl.receiveShadow = true; scene.add(fl); }
+    if (r >= 2) { neonSign('قهوة عبدالفتاح ✦ VIP', 0, 3.35, -8.15, '#ff4fd8'); [-1, 1].forEach(sd => { [-4, 1.5].forEach(z => { const ac = new THREE.Group(); mesh(new THREE.BoxGeometry(.25, .35, 1.1), M('#f4f4f4', { roughness: .3 }), 0, 0, 0, ac); mesh(new THREE.BoxGeometry(.02, .05, .9), M('#99aabb'), -sd * .13, -.12, 0, ac); ac.position.set(sd * 4.2, 2.2, z); scene.add(ac); }); }); }
+    if (r >= 3) { [[-2.6, -5.5], [2.6, -5.5], [-2.6, 0], [2.6, 0], [0, -2.8]].forEach(([x, z]) => { const ch = new THREE.Group(); mesh(new THREE.CylinderGeometry(.01, .01, .8, 4), M('#c9a227', { metalness: .9, roughness: .2 }), 0, .4, 0, ch); mesh(new THREE.TorusGeometry(.32, .025, 8, 20), M('#d4af37', { metalness: .9, roughness: .2 }), 0, 0, 0, ch).rotation.x = Math.PI / 2; for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2; mesh(new THREE.SphereGeometry(.06, 8, 6), new THREE.MeshStandardMaterial({ color: '#fff3c4', emissive: '#ffd27a', emissiveIntensity: 2 }), Math.cos(a) * .32, -.05, Math.sin(a) * .32, ch); } ch.position.set(x, 2.7, z); scene.add(ch); }); [[-4.0, 4.6], [4.0, 4.6], [-4.0, -7.6], [4.0, -7.6]].forEach(([x, z]) => { const pl = new THREE.Group(); mesh(new THREE.CylinderGeometry(.22, .17, .4, 12), M('#b5651d'), 0, .2, 0, pl); mesh(new THREE.SphereGeometry(.42, 10, 8), M('#2f7d32'), 0, .75, 0, pl); pl.position.set(x, 0, z); scene.add(pl); }); }
+  }
+  if (mode === 'bus') { const nb = U.bus_new || 0;
+    if (nb) (w.buses || []).forEach(bus => { if (!bus) return; const rk = new THREE.Group(); const mt = M('#bfc4c8', { metalness: .8, roughness: .3 }); [-1.9, 1.9].forEach(x => mesh(new THREE.BoxGeometry(.05, .05, 1.7), mt, x, 0, 0, rk)); [-1.5, -.5, .5, 1.5].forEach(x => mesh(new THREE.BoxGeometry(.04, .04, 1.7), mt, x, 0, 0, rk)); const cols = ['#c0392b', '#2c7be5', '#f39c12', '#27ae60', '#8e44ad']; for (let k = 0; k < (nb >= 2 ? 6 : 3); k++) mesh(new THREE.BoxGeometry(.55, .32, .5), M(cols[k % 5]), -1.4 + (k % 3) * .95, .2 + Math.floor(k / 3) * .32, (k % 2 ? .35 : -.35), rk); rk.position.set(0, 2.2, 0); bus.add(rk); if (nb >= 2) { [1.15, -1.15].forEach(z => mesh(new THREE.BoxGeometry(5.3, .12, .02), new THREE.MeshStandardMaterial({ color: '#ffd23f', emissive: '#ffb300', emissiveIntensity: .6 }), 0, 1.0, z, bus)); } });
+    const sh = U.bus_shade || 0; if (sh) { LAYOUT.bus.spots.forEach(([x, z], i) => { if (i % 3 === 1) return; const bn = bench(); bn.position.set(x + (x < 0 ? -.9 : .9), 0, z + .7); scene.add(bn); }); upDecor(w, sh - 1, -5, 5, [3.2, 6.0], 2.9); }
+  }
+  if (mode === 'market') { const st = U.mk_stall || 0; for (let k = 0; k < st * 2; k++) { const cr = new THREE.Group(); const kind = ['#c0392b', '#f39c12', '#27ae60', '#8e44ad'][k % 4]; mesh(new THREE.BoxGeometry(.8, .4, .6), M('#8a5a2b'), 0, .2, 0, cr); for (let j = 0; j < 6; j++) mesh(new THREE.SphereGeometry(.12, 8, 6), M(kind), -.25 + (j % 3) * .25, .45, -.12 + Math.floor(j / 3) * .24, cr); cr.position.set(k % 2 ? 5.2 : -5.2, 0, 3.2 - Math.floor(k / 2) * 1.0); scene.add(cr); }
+    upDecor(w, U.mk_decor || 0, -5.5, 5.5, [-3.5, -.6, 2.2], 3.1); }
+  if (mode === 'ful') upDecor(w, U.ful_decor || 0, -4.5, 4.5, [-3.6, -1.0, 1.6], 3.0);
+}
+export function setMode(mode, G) { clearScene(); scene.environment = ENV; scene.environmentIntensity = .55; cur = mode; world = mode === 'bus' ? buildBus(G) : mode === 'cafe' ? buildCafe2(G) : mode === 'market' ? buildMarket(G) : buildFul(G); try { applyUpgrades(mode, G, world); } catch (e) { console.warn(e); } buildNav(); try { R.compile(scene, cam); } catch (e) { } }
 export function frame(G, t, dt) {
   if (!world || !G) return;
   world.lan.forEach((l, i) => { l.rotation.z = Math.sin(t * 1.6 + i) * .1; l.userData.glow.material.opacity = .5 + Math.sin(t * 8 + i * 3) * .07; });
@@ -7924,7 +7941,7 @@ $('mMarket').onclick=()=>{sfx.tap();openLevels('market')};
 $('hAbout').onclick=()=>{sfx.tap();about()};
 $('hBoss').onclick=()=>{sfx.tap();meallem()};$('hAcc').onclick=()=>{sfx.tap();accScreen()};
 $('hParty').onclick=()=>{sfx.tap();audio();partyHome()};
-$('mPurse').onclick=()=>{sfx.tap();shop()};$('mUp').onclick=()=>{sfx.tap();shop()};
+$('mPurse').onclick=()=>{sfx.tap();shop()};$('mUp').onclick=()=>{sfx.tap();shop()};$('lvUp').onclick=()=>{sfx.tap();shop(()=>openLevels(lvMode),SHOP_M[lvMode]?lvMode:null)};
 $('mStar').onclick=()=>{sfx.tap();city()};
 
 /* ================= LEVELS ================= */
@@ -7966,6 +7983,7 @@ $('lvBack').onclick=()=>{sfx.tap();show('map')};
 /* ================= SHOP ================= */
 /* ---------- تطوير المكان: كل ركن بيتطور بالعملات اللي كسبتها من أي لعبة ---------- */
 const SHOP=[
+  {id:'cafe_reno',m:'cafe',ic:'🏛️',n:'تجديد القهوة',d:'1: أرضية رخام · 2: لافتة نيون وتكييف · 3: نجف ذهب وزرع. كل مستوى: فلوس أكتر 20% وزباين أكتر',p:[800,2000,5000]},
   {id:'cafe_exp',m:'cafe',ic:'🪑',n:'توسعة القهوة',d:'ترابيزة زيادة = زبون زيادة في نفس الوقت',p:[400,900]},
   {id:'cafe_stove',m:'cafe',ic:'🔥',n:'نصبة أسرع',d:'الشاي والقهوة والشيشة بيتحضّروا أسرع 15% كل مستوى',p:[180,380,700]},
   {id:'cafe_decor',m:'cafe',ic:'🏮',n:'ديكور وفوانيس',d:'الزباين بتصبر أكتر 12% كل مستوى، والفوانيس بتزيد في القهوة',p:[150,320,600]},
@@ -7974,18 +7992,19 @@ const SHOP=[
   {id:'copper',m:'ful',ic:'🍳',n:'طاسة نحاس',d:'الطعمية تتحرق أبطأ',p:[110]},
   {id:'slots',m:'ful',ic:'🔥',n:'طاسة كبيرة',d:'6 أماكن طعمية بدل 4',p:[200]},
   {id:'ladle',m:'ful',ic:'🥄',n:'مغرفة المعلم',d:'بقشيش أكتر 30%',p:[160]},
-  {id:'ful_decor',m:'ful',ic:'🏮',n:'تجديد المطعم',d:'الزباين بتصبر أكتر 12% كل مستوى',p:[150,320,600]},
+  {id:'ful_decor',m:'ful',ic:'🏮',n:'تجديد المطعم',d:'الزباين بتصبر أكتر 12% كل مستوى، وزينة وفوانيس في المطعم',p:[150,320,600]},
   {id:'cassette',m:'bus',ic:'📻',n:'كاسيت المهرجانات',d:'الركاب بيصبروا أكتر 25%',p:[120]},
   {id:'horn',m:'bus',ic:'📢',n:'ميكروفون التباع',d:'«نادي» يرجع أسرع',p:[90]},
   {id:'fare',m:'bus',ic:'💵',n:'كراسي جلد جديدة',d:'الركاب بيدّوا بقشيش أكتر (+2 ج)',p:[220]},
-  {id:'bus_shade',m:'bus',ic:'⛱️',n:'مظلة وكراسي للموقف',d:'الركاب بيصبروا أكتر 12% كل مستوى',p:[150,320,600]},
-  {id:'mk_stall',m:'market',ic:'🧺',n:'فرشة أكبر',d:'بيع أكتر وبقشيش أكتر 15% كل مستوى',p:[250,550]},
-  {id:'mk_decor',m:'market',ic:'🏮',n:'زينة وفوانيس للسوق',d:'الزباين بتصبر أكتر 12% كل مستوى',p:[150,320,600]}];
+  {id:'bus_new',m:'bus',ic:'🚐',n:'ميكروباص أكبر',d:'كل مستوى: كرسيين زيادة في كل عربية، وشنط وعفش على السقف (2: إضاءة جانبية)',p:[600,1500]},
+  {id:'bus_shade',m:'bus',ic:'⛱️',n:'كراسي وزينة للموقف',d:'الركاب بيصبروا أكتر 12% كل مستوى، وكراسي انتظار وزينة وفوانيس',p:[150,320,600]},
+  {id:'mk_stall',m:'market',ic:'🧺',n:'فرشة أكبر',d:'كل مستوى: بضاعة جديدة بدري وبقشيش أكتر 15%، وأقفاص زيادة على الجنب',p:[250,550]},
+  {id:'mk_decor',m:'market',ic:'🏮',n:'زينة وفوانيس للسوق',d:'الزباين بتصبر أكتر 12% كل مستوى، والزينة بتبان في السوق',p:[150,320,600]}];
 const SHOP_M={cafe:'☕ قهوة عبدالفتاح',ful:'🥣 مطعم شهد',bus:'🚐 موقف القنايات',market:'🧺 سوق الإتنين'};
 const upLv=id=>id==='helpers'?(save.helpers||0):save.up[id]===true?1:(save.up[id]|0);
 const PAT_UP={cafe:'cafe_decor',ful:'ful_decor',bus:'bus_shade',market:'mk_decor'};
 const upPat=m=>1+.12*upLv(PAT_UP[m]||'');
-const upTip=m=>m==='cafe'?1+.15*upLv('cafe_tv'):m==='market'?1+.15*upLv('mk_stall'):1;
+const upTip=m=>m==='cafe'?(1+.15*upLv('cafe_tv'))*(1+.2*upLv('cafe_reno')):m==='market'?1+.15*upLv('mk_stall'):1;
 const CAFE_EXTRA=[[2.55,4.2,-Math.PI/2],[-2.55,4.0,Math.PI/2]];
 function cafeLayout(){if(!window.S3)return;const L=S3.LAYOUT.cafe;L.spots.length=6;L.face.length=6;for(let k=0;k<upLv('cafe_exp');k++){L.spots.push(CAFE_EXTRA[k].slice(0,2));L.face.push(CAFE_EXTRA[k][2])}}
 function shop(after,only){modal(`<button class="roundbtn close" id="shX" data-ic="close"></button><h2>🛠 طوّر المكان</h2><p style="font-size:calc(var(--u)*3.3)">اصرف العملات اللي كسبتها من أي لعبة على توسعة وتطوير الأركان. التطوير بيفضل معاك.</p><p>معاك <b><i class="cn"></i> ${save.coins}</b></p>
@@ -8007,7 +8026,7 @@ function startLevel(mode,lvl){
   const LY=window.S3?S3.LAYOUT:null;
   if(mode==='bus'){G.lines=D.lines[lvl];G.lineDefs=BUS_LINES;G.callCd=0;
     G.spots=LY.bus.spots.map(([X,Z])=>({x:LY.toX(X),y:LY.toY(Z),who:null}));
-    G.buses=BUS_LINES.map((ln,i)=>({line:i,state:i<G.lines?'arrive':'off',k:.55+i*.08,load:0,cap:D.cap[lvl],seats:[],doorOpen:0,wheel:0,timer:0}))}
+    G.buses=BUS_LINES.map((ln,i)=>({line:i,state:i<G.lines?'arrive':'off',k:.55+i*.08,load:0,cap:D.cap[lvl]+2*upLv('bus_new'),seats:[],doorOpen:0,wheel:0,timer:0}))}
   else if(mode==='cafe'){cafeLayout();G.spots=LY.cafe.spots.map(([X,Z],i)=>({x:LY.toX(X),y:LY.toY(Z),who:null,seated:true,face:LY.cafe.face[i]}));
     G.tray={tea:0,coffee:0,shisha:0};G.goalAt=(CAFE_MATCH.includes(lvl)||Math.random()<.35)?D.dur[lvl]*rnd(.38,.55):-1;G.story=(CAFE_STORY[lvl]||[]).map(x=>Object.assign({},x));{const f=1-.15*upLv('cafe_stove');G.st={tea:{t:0,busy:false,prep:1.6*f},coffee:{t:0,busy:false,prep:2.4*f},shisha:{t:0,busy:false,prep:3.4*f}}};G.helpers=save.helpers||0;G.helperQ=[];G.hT=[];
     if(lvl>=1){G.perf=(VIPS.find(v=>v.id===startLevel.pick)||VIPS[(lvl-1)%VIPS.length]).id;G.perfAt=D.dur[lvl]*rnd(.3,.42);G.perfFree=true}startLevel.pick=null;}
@@ -8015,7 +8034,7 @@ function startLevel(mode,lvl){
   else{G.spots=LY.ful.spots.map(([X,Z],i)=>({x:LY.toX(X),y:LY.toY(Z),who:null,seated:LY.ful.seated[i],face:LY.ful.face[i]}));
     G.slots=Array.from({length:save.up.slots?6:4},()=>({st:'empty',t:0}));
     G.tray={ful:0,taam:0,bread:0};G.scoopT=0;G.burnT=save.up.copper?11:7.5}
-  G.up=Object.assign({},save.up,{cafe_decor:upLv('cafe_decor'),cafe_tv:upLv('cafe_tv'),mk_decor:upLv('mk_decor'),ful_decor:upLv('ful_decor'),bus_shade:upLv('bus_shade')});try{S3.setMode(mode,G);S3.setDim&&S3.setDim(1)}catch(e){console.warn(e)}
+  G.up=Object.assign({},save.up,{cafe_decor:upLv('cafe_decor'),cafe_reno:upLv('cafe_reno'),bus_new:upLv('bus_new'),mk_stall:upLv('mk_stall'),cafe_tv:upLv('cafe_tv'),mk_decor:upLv('mk_decor'),ful_decor:upLv('ful_decor'),bus_shade:upLv('bus_shade')});try{S3.setMode(mode,G);S3.setDim&&S3.setDim(1)}catch(e){console.warn(e)}
   if(!save.played[mode]){save.played[mode]=1;persist()}
   try{startAmbient(mode)}catch(e){}
   musicSet(mode);
@@ -8296,7 +8315,7 @@ function helperOverlay(c){const x=14,y=902,w=122,h=44;const on=G.boyStop>0,fast=
   if(G.helpers&&G.t<10)txt(c,'👥 معاك '+G.helpers+' مساعد',75,885,14,'#fff',900,'center',true)}
 function updCafe(dt){updHelpers(dt);updStop(dt);for(const k in G.st){const st=G.st[k];if(!st.busy)continue;st.t+=dt*(G.boyFast>0?2:1);if(st.t>=st.prep){st.busy=false;G.tray[k]++;k==='tea'?recSting('sfx_tea_glass_spoon'):k==='shisha'?recSting('sfx_shisha_bubbles'):sfx.clink();const sp=G.scr&&G.scr.st&&G.scr.st[k];if(sp)G.flyers.push({kind:k,x0:sp.x,y0:sp.y,x:sp.x,y:sp.y,tx:420+(cafeTrayCount()-3.5)*20,ty:918,t:0,food:true,cafe:true})}}
   if(G.spots.filter(s=>!s.who).length>=2)G.spawnT=Math.min(G.spawnT,1.5);
-  G.spawnT-=dt;if(G.spawnT<=0){cafeSpawn();G.spawnT=G.D.spawn[G.lvl]*(G.rush?.65:1)*rnd(.75,1.25)}}
+  G.spawnT-=dt;if(G.spawnT<=0){cafeSpawn();G.spawnT=G.D.spawn[G.lvl]*(G.rush?.65:1)*(1-.1*upLv('cafe_reno'))*rnd(.75,1.25)}}
 function cafeServe(p){const o=p.order,T=G.tray;const at=p.scr||{hx:p.x,hy:p.y};if(T.tea>=o.tea&&T.coffee>=o.coffee&&T.shisha>=o.shisha){T.tea-=o.tea;T.coffee-=o.coffee;T.shisha-=o.shisha;if(p.onServe){const f=p.onServe;p.onServe=null;setTimeout(()=>f(p),400)}
     const base=o.tea*4+o.coffee*6+o.shisha*12;G.it.tea=(G.it.tea||0)+o.tea;G.it.coffee=(G.it.coffee||0)+o.coffee;G.it.shisha=(G.it.shisha||0)+o.shisha;const tip=Math.round(p.mood*(2+base*.25));G.combo++;G.served++;const mult=(G.rush?1.4:1)*(1+Math.min(G.combo,10)*.05);
     earn(Math.round((base+tip)*mult),at.hx,at.hy-10);floatT(at.hx,at.hy-50,pick(['تسلم إيدك يا ريس!','شاي ولا أحلى!','قهوة مظبوطة 👌','الله عليك يا معلم']),'#b9ffb0',22);if(G.combo>=3)floatT(at.hx,at.hy-90,'كومبو ×'+G.combo,'#7fffd4',24);
@@ -8431,7 +8450,7 @@ function showCard(){const cd=pick(CARDS[G.mode]);G.paused=true;sfx.call();
 /* ---------- سوق الإتنين: الزبون يطلب، تلمّ من الأقفاص في القفة وتسلّم، وفيه زباين بتفاصل ---------- */
 const GOODS=[{k:'veg',n:'خضار',ic:'🍅',p:4},{k:'cheese',n:'جبنة',ic:'🧀',p:7},{k:'spice',n:'عطارة',ic:'🌶️',p:5},{k:'duck',n:'بط',ic:'🦆',p:12},{k:'fish',n:'سمك',ic:'🐟',p:11},{k:'cloth',n:'جلاليب',ic:'👕',p:9},{k:'acc',n:'إكسسوار',ic:'💍',p:8}];
 const GOOD=Object.fromEntries(GOODS.map(g=>[g.k,g]));
-const mkGoods=()=>GOODS.slice(0,G.lvl<2?3:G.lvl<4?5:G.lvl<5?6:7);
+const mkGoods=()=>GOODS.slice(0,Math.min(7,(G.lvl<2?3:G.lvl<4?5:G.lvl<5?6:7)+upLv('mk_stall')));
 const mkCount=()=>GOODS.reduce((a,g)=>a+(G.tray[g.k]||0),0);
 function marketSpawn(){const free=G.spots.filter(s=>!s.who);if(!free.length)return;const gs=mkGoods(),cx=G.D.cx[G.lvl];const o={};const n=cx===1?1:cx===2?pick([1,2,2]):pick([2,2,3]);for(let i=0;i<n;i++){const k=pick(gs).k;o[k]=(o[k]||0)+1}
   const pm=G.D.pat[G.lvl]*(G.rush?.85:1);spawnPerson(pick(free),{order:o,pat:pm,patMax:pm,hag:Math.random()<.18+G.lvl*.03})}
